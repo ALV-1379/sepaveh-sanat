@@ -1,7 +1,7 @@
 export const workshop = [2476, 2491, 2495, 2501, 2504, 2506].map(
   (id) => '/showcase/IMG_' + id + '.webp',
 );
-export const heroPhoto = '/showcase/fabrication.webp';
+export const heroPhoto = '/showcase/stone-line.webp';
 export function homePhotos(data) {
   return {
     ...data,

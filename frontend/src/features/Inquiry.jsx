@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import { CircleCheck, Send } from 'lucide-react';
+import { contentUrl } from './catalog';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../app/api';
+import { api, useApi } from '../app/api';
 import { quoteChannels } from './quoteChannels';
 
 const schema = z.object({
@@ -23,6 +26,18 @@ const quoteSchema = schema.omit({ email: true }).extend({
 });
 
 export function Inquiry({ quote, fa, product }) {
+  const locale = fa ? 'fa-IR' : 'en-US';
+  const [selected, setSelected] = useState(product || '');
+  const catalog = useApi(quote ? contentUrl(locale, 'PRODUCT') : null);
+  const items = catalog.data?.entries || [];
+  const choice = items.find((i) => i.slug === selected);
+  const extra = useApi(
+    quote && selected && !choice && /^[a-z0-9-]+$/.test(selected)
+      ? contentUrl(locale, 'PRODUCT', selected)
+      : null,
+  );
+  const selectedProduct =
+    choice?.published || extra.data?.entries[0]?.published;
   const {
     register,
     handleSubmit,
@@ -34,10 +49,31 @@ export function Inquiry({ quote, fa, product }) {
       api.post('/public/inquiries', {
         ...values,
         kind: quote ? 'QUOTE' : 'CONTACT',
-        product: product || undefined,
+        product: quote ? selected || undefined : undefined,
       }),
     onSuccess: () => reset(),
   });
+  if (submit.isSuccess)
+    return (
+      <div className="surface sent">
+        <CircleCheck size={44} />
+        <h2>{fa ? 'با موفقیت ارسال شد' : 'Sent successfully'}</h2>
+        {submit.isSuccess && (
+          <p role="status">
+            {quote
+              ? fa
+                ? 'درخواست شما ثبت شد. تیم فروش از راه انتخابی شما پیگیری می‌کند.'
+                : 'Request received. Our sales team will follow up using your selected method.'
+              : fa
+                ? 'پیام ارسال شد.'
+                : 'Your message was sent.'}
+          </p>
+        )}
+        <button className="button outline" onClick={() => submit.reset()}>
+          {fa ? 'ارسال پیام جدید' : 'Send another message'}
+        </button>
+      </div>
+    );
   return (
     <form
       className={quote ? 'form surface quote-form' : 'form surface'}
@@ -50,9 +86,43 @@ export function Inquiry({ quote, fa, product }) {
             : 'Tell us what you need and how our sales team should follow up.'}
         </p>
       )}
+      {quote && (
+        <label className="choose-product">
+          {fa ? 'محصول موردنظر' : 'Product of interest'}
+          <div>
+            {selectedProduct?.image && (
+              <img src={selectedProduct.image} alt="" />
+            )}
+            <select
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+            >
+              <option value="">
+                {fa ? 'برای انتخاب محصول مشاوره می‌خواهم' : 'Help me choose'}
+              </option>
+              {selected && !choice && (
+                <option value={selected}>
+                  {selectedProduct?.title || selected}
+                </option>
+              )}
+              {items.map((i) => (
+                <option key={i.slug} value={i.slug}>
+                  {i.published.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </label>
+      )}
       <label>
         {fa ? 'نام' : 'Name'}
-        <input autoComplete="name" {...register('name')} required />
+        <input
+          minLength={2}
+          maxLength={240}
+          autoComplete="name"
+          {...register('name')}
+          required
+        />
       </label>
       {!quote && (
         <label>
@@ -127,7 +197,7 @@ export function Inquiry({ quote, fa, product }) {
             ? 'پیام'
             : 'Message'}
         <textarea
-          rows="5"
+          rows="4"
           minLength={10}
           maxLength={8000}
           placeholder={
@@ -148,17 +218,6 @@ export function Inquiry({ quote, fa, product }) {
             : 'Check the highlighted details and enter at least 10 characters in your request.'}
         </p>
       )}
-      {submit.isSuccess && (
-        <p role="status">
-          {quote
-            ? fa
-              ? 'درخواست شما ثبت شد. تیم فروش از راه انتخابی شما پیگیری می‌کند.'
-              : 'Request received. Our sales team will follow up using your selected method.'
-            : fa
-              ? 'پیام ارسال شد.'
-              : 'Your message was sent.'}
-        </p>
-      )}
       {submit.isError && (
         <p role="alert">
           {fa
@@ -167,6 +226,7 @@ export function Inquiry({ quote, fa, product }) {
         </p>
       )}
       <button className="button primary" disabled={submit.isPending}>
+        <Send size={17} />
         {submit.isPending
           ? fa
             ? 'در حال ارسال…'

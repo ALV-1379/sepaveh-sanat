@@ -33,14 +33,56 @@ export function ContentPage({ data, locale, fa, route, slug, query }) {
       }
     >
       <div className={inquiry ? 'contact-copy' : 'detail-copy'}>
-        <h1>{data.title}</h1>
-        {data.summary && <p className="lead">{data.summary}</p>}
-        <MediaImage
-          src={data.image}
-          frame={data.frame}
-          className="detail-image"
-          eager
-        />
+        <div className={route === 'products' ? 'product-overview' : ''}>
+          <div className="overview-copy">
+            <h1>{data.title}</h1>
+            {data.summary && <p className="lead">{data.summary}</p>}
+            <div className="actions">
+              {data.catalog && (
+                <a href={data.catalog} className="button outline">
+                  {fa ? 'دانلود کاتالوگ' : 'Download catalog'}
+                </a>
+              )}
+              {route === 'products' && !data.catalog && (
+                <CatalogDownload fa={fa} />
+              )}
+              {route === 'products' && (
+                <Link
+                  className="button primary"
+                  to={publicPath(locale, 'quote?product=' + slug)}
+                >
+                  {fa ? 'درخواست پیش‌فاکتور' : 'Request a quotation'}
+                </Link>
+              )}
+              {route === 'categories' && (
+                <Link
+                  className="button primary"
+                  to={publicPath(locale, 'products?category=' + slug)}
+                >
+                  {fa ? 'مشاهده محصولات' : 'View products'}
+                </Link>
+              )}
+            </div>
+          </div>
+          {route === 'products' && data.image ? (
+            <EquipmentGallery
+              featured
+              fa={fa}
+              photos={[data.image, ...(data.gallery || [])]}
+              frames={[data.frame, ...(data.galleryFrames || [])]}
+            />
+          ) : (
+            <MediaImage
+              src={data.image}
+              frame={data.frame}
+              className="detail-image"
+              eager
+            />
+          )}
+        </div>
+        {route === 'products' && data.body && (
+          <h2>{fa ? 'معرفی محصول' : 'Product overview'}</h2>
+        )}
         <p className="prose-copy">{data.body}</p>
         {!!details.length && (
           <dl>
@@ -53,37 +95,13 @@ export function ContentPage({ data, locale, fa, route, slug, query }) {
           </dl>
         )}
         {data.video && <video src={data.video} controls preload="metadata" />}
-        {data.gallery?.length > 0 && (
+        {!(route === 'products' && data.image) && data.gallery?.length > 0 && (
           <EquipmentGallery
             fa={fa}
             photos={data.gallery}
             frames={data.galleryFrames}
           />
         )}{' '}
-        <div className="actions">
-          {data.catalog && (
-            <a href={data.catalog} className="button outline">
-              {fa ? 'دانلود کاتالوگ' : 'Download catalog'}
-            </a>
-          )}
-          {route === 'products' && !data.catalog && <CatalogDownload fa={fa} />}
-          {route === 'products' && (
-            <Link
-              className="button primary"
-              to={publicPath(locale, 'quote?product=' + slug)}
-            >
-              {fa ? 'درخواست پیش‌فاکتور' : 'Request a quotation'}
-            </Link>
-          )}
-          {route === 'categories' && (
-            <Link
-              className="button primary"
-              to={publicPath(locale, 'products?category=' + slug)}
-            >
-              {fa ? 'مشاهده محصولات' : 'View products'}
-            </Link>
-          )}
-        </div>
         {!!data.related?.length && (
           <ul>
             {data.related.map((item) => (

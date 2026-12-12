@@ -32,7 +32,7 @@ const photo = z.union([
   z
     .string()
     .regex(
-      /^\/showcase\/(?:fabrication|IMG_(?:2476|2491|2495|2501|2504|2506))\.webp$/,
+      /^\/showcase\/(?:stone-line|fabrication|IMG_(?:2476|2491|2495|2501|2504|2506))\.webp$/,
     ),
 ]);
 const frame = z.object({
@@ -177,12 +177,55 @@ publicContent.post(
 );
 
 export const contentAdmin = Router();
+contentAdmin.get('/overview', async (_req, res) => {
+  const [products, projects, unread, drafts, media] = await db.$transaction([
+    db.content.count({
+      where: { type: 'PRODUCT', locale: 'fa-IR', publishedAt: { not: null } },
+    }),
+    db.content.count({
+      where: { type: 'PROJECT', locale: 'fa-IR', publishedAt: { not: null } },
+    }),
+    db.inquiry.count({ where: { read: false } }),
+    db.content.findMany({
+      where: { publishedAt: null },
+      orderBy: { updatedAt: 'desc' },
+      take: 6,
+    }),
+    db.media.count(),
+  ]);
+  res.json({ products, projects, unread, drafts, media });
+});
 contentAdmin.get('/content', async (req, res) => {
   const type = z.enum(ContentType).optional().parse(req.query.type);
+  const {
+    locale,
+    id,
+    q,
+    slug: entrySlug,
+  } = z
+    .object({
+      locale: z.enum(['fa-IR', 'en-US']).optional(),
+      id: z.uuid().optional(),
+      q: short.optional(),
+      slug: slug.optional(),
+    })
+    .parse(req.query);
+  const where = {
+    type,
+    locale,
+    id,
+    slug: entrySlug,
+    ...(q && {
+      OR: [
+        { slug: { contains: q, mode: 'insensitive' } },
+        { draft: { path: ['title'], string_contains: q, mode: 'insensitive' } },
+      ],
+    }),
+  };
   const page = pagination.parse(req.query.page);
   res.json(
     await db.content.findMany({
-      where: { type },
+      where,
       orderBy: { updatedAt: 'desc' },
       take: 50,
       skip: (page - 1) * 50,
@@ -252,6 +295,10 @@ contentAdmin.get('/inquiries', async (req, res) => {
   const page = pagination.parse(req.query.page);
   res.json(
     await db.inquiry.findMany({
+      where: {
+        read: req.query.unread === '1' ? false : undefined,
+        kind: z.enum(['QUOTE', 'CONTACT']).optional().parse(req.query.kind),
+      },
       orderBy: { createdAt: 'desc' },
       take: 50,
       skip: (page - 1) * 50,

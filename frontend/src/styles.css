@@ -185,9 +185,9 @@ video {
 .site-header {
   position: relative;
   z-index: 5;
-  background: #0b141e;
-  color: white;
-  border-bottom: 1px solid #ffffff20;
+  background: white;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 .header-inner {
   min-height: 86px;
@@ -304,6 +304,7 @@ video {
     linear-gradient(0deg, #060d17d9, transparent 28%);
 }
 [dir='ltr'] .hero-slide:after,
+[dir='ltr'] .hero-image[src$='stone-line.webp'],
 [dir='ltr'] .hero-image[src$='fabrication.webp'] {
   transform: scaleX(-1);
 }
@@ -487,7 +488,7 @@ video {
   transition: transform 0.4s;
 }
 
-.card > div:last-child {
+.card-body > div:last-child {
   padding: 24px;
   position: relative;
 }
@@ -1336,7 +1337,7 @@ textarea {
     top: 100%;
     inset-inline: 0;
     padding: 20px var(--gutter);
-    background: var(--ink);
+    background: white;
     box-shadow: 0 12px 28px #08112030;
   }
   .header-inner nav.open {
@@ -1460,6 +1461,7 @@ textarea {
   .hero-image {
     height: 66%;
   }
+  .hero-image[src$='stone-line.webp'],
   .hero-image[src$='fabrication.webp'] {
     object-position: var(--mobile-position, 18% center) !important;
   }

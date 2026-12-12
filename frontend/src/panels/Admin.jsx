@@ -1,5 +1,8 @@
 import {
   Plus,
+  Factory,
+  Clock3,
+  MessagesSquare,
   Search,
   Image,
   Inbox,
@@ -54,11 +57,17 @@ function Content({ type }) {
     setNotice('');
   }
   const root = '/admin/content?type=' + type;
-  const path = root + (page > 1 ? '&page=' + page : '');
+  const edit = params.get('edit');
+  const filters = new URLSearchParams();
+  if (edit && edit !== 'new') filters.set('id', edit);
+  else {
+    if (page > 1) filters.set('page', page);
+    if (language) filters.set('locale', language);
+    if (term.trim()) filters.set('q', term.trim());
+  }
+  const path = root + (filters.size ? '&' + filters : '');
   const query = useData(path);
-  const editing =
-    params.get('edit') === 'new' ||
-    query.data?.find((e) => e.id === params.get('edit'));
+  const editing = edit === 'new' || query.data?.find((e) => e.id === edit);
   const cache = useQueryClient();
   const update = useMutation({
     mutationFn: ({ id, action }) =>
@@ -67,8 +76,12 @@ function Content({ type }) {
         : api.delete('/admin/content/' + id),
     onSuccess: (_, { action }) => {
       setNotice(action === 'publish' ? 'تغییرات منتشر شد.' : 'مورد حذف شد.');
-      cache.invalidateQueries({ queryKey: [path] });
-      cache.invalidateQueries({ queryKey: ['/admin/content'] });
+      cache.invalidateQueries({
+        predicate: (q) =>
+          q.queryKey[0]?.startsWith('/admin/content') ||
+          q.queryKey[0] === '/admin/overview',
+      });
+
       cache.invalidateQueries({
         predicate: (q) => q.queryKey[0]?.startsWith('/public/'),
       });
@@ -77,25 +90,27 @@ function Content({ type }) {
   return (
     <>
       <h1>{sections[type]}</h1>
-      {editing ? (
+      {edit && !editing ? (
+        <QueryState query={query}>
+          {() => (
+            <button
+              className="button outline"
+              onClick={() => setEditing(false)}
+            >
+              مورد پیدا نشد. بازگشت به فهرست
+            </button>
+          )}
+        </QueryState>
+      ) : editing ? (
         <Editor
           key={editing.id || 'new'}
           entry={editing === true ? undefined : editing}
           type={type}
-          close={(saved) => {
-            setEditing(false);
-            if (saved) {
-              setNotice(
-                'پیش‌نویس ذخیره شد. برای نمایش روی سایت آن را منتشر کنید.',
-              );
-              cache.invalidateQueries({ queryKey: ['/admin/content'] });
-              setPage(1);
-              setLanguage('');
-              setTerm('');
-              cache.invalidateQueries({
-                predicate: (q) => q.queryKey[0]?.startsWith(root),
-              });
-            }
+          close={() => setEditing(false)}
+          initialNotice={notice}
+          created={(id, message) => {
+            setNotice(message);
+            setParams({ edit: id }, { replace: true });
           }}
         />
       ) : (
@@ -104,16 +119,24 @@ function Content({ type }) {
             <label className="search">
               <Search size={18} />
               <input
-                aria-label="جستجو در این صفحه"
-                placeholder="جستجوی عنوان یا شناسه در این صفحه"
+                aria-label="جستجوی محتوا"
+                placeholder="جستجوی عنوان یا شناسه…"
                 value={term}
-                onChange={(e) => setTerm(e.target.value)}
+                maxLength={240}
+                type="search"
+                onChange={(e) => {
+                  setTerm(e.target.value);
+                  setPage(1);
+                }}
               />
             </label>
             <select
               aria-label="فیلتر زبان"
               value={language}
-              onChange={(e) => setLanguage(e.target.value)}
+              onChange={(e) => {
+                setLanguage(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="">همه زبان‌ها</option>
               <option value="fa-IR">فارسی</option>
@@ -127,21 +150,17 @@ function Content({ type }) {
           {notice && <p role="status">{notice}</p>}
           {update.isError && <p role="alert">ذخیره تغییرات انجام نشد.</p>}
           <QueryState query={query}>
-            {(all) => {
-              const entries = all.filter(
-                (e) =>
-                  (!language || e.locale === language) &&
-                  (e.draft.title + ' ' + e.slug)
-                    .toLowerCase()
-                    .includes(term.trim().toLowerCase()),
-              );
+            {(entries) => {
               return (
                 <>
                   {entries.length ? (
                     <ul className="admin-list records">
                       {entries.map((entry) => (
                         <li className="surface" key={entry.id}>
-                          <div className="entry-name">
+                          <button
+                            className="entry-name"
+                            onClick={() => setEditing(entry)}
+                          >
                             {entry.draft.image ? (
                               <img
                                 src={
@@ -162,7 +181,7 @@ function Content({ type }) {
                                 · {entry.slug}
                               </small>
                             </div>
-                          </div>
+                          </button>
                           <span
                             className={
                               'badge ' + (entry.publishedAt ? 'published' : '')
@@ -181,15 +200,22 @@ function Content({ type }) {
                           >
                             ویرایش
                           </button>
-                          <button
-                            className="button primary"
-                            disabled={update.isPending}
-                            onClick={() =>
-                              update.mutate({ id: entry.id, action: 'publish' })
-                            }
-                          >
-                            انتشار پیش‌نویس
-                          </button>
+                          {(!entry.publishedAt ||
+                            JSON.stringify(entry.draft) !==
+                              JSON.stringify(entry.published)) && (
+                            <button
+                              className="button primary"
+                              disabled={update.isPending}
+                              onClick={() =>
+                                update.mutate({
+                                  id: entry.id,
+                                  action: 'publish',
+                                })
+                              }
+                            >
+                              انتشار پیش‌نویس
+                            </button>
+                          )}
                           <button
                             aria-label="حذف"
                             className="danger"
@@ -218,7 +244,7 @@ function Content({ type }) {
                     {page > 1 && (
                       <button onClick={() => setPage(page - 1)}>قبلی</button>
                     )}
-                    {all.length === 50 && (
+                    {entries.length === 50 && (
                       <button onClick={() => setPage(page + 1)}>بعدی</button>
                     )}
                   </div>
@@ -237,7 +263,10 @@ function Media() {
   const cache = useQueryClient();
   const upload = useMutation({
     mutationFn: (body) => api.post(path, body),
-    onSuccess: () => cache.invalidateQueries({ queryKey: [path] }),
+    onSuccess: () =>
+      cache.invalidateQueries({
+        predicate: (q) => [path, '/admin/overview'].includes(q.queryKey[0]),
+      }),
   });
   return (
     <>
@@ -299,16 +328,48 @@ function Media() {
   );
 }
 function Inquiries() {
+  const [params, setParams] = useSearchParams();
+  const page = Number(params.get('page') || 1);
+  const filter = params.get('unread') ? 'unread' : params.get('kind') || '';
   const path = '/admin/inquiries';
-  const query = useData(path);
+  const query = useData(path + '?' + params);
   const cache = useQueryClient();
   const change = useMutation({
     mutationFn: ({ id, read }) => api.patch(path + '/' + id, { read }),
-    onSuccess: () => cache.invalidateQueries({ queryKey: [path] }),
+    onSuccess: () =>
+      cache.invalidateQueries({
+        predicate: (q) =>
+          q.queryKey[0]?.startsWith(path) ||
+          q.queryKey[0] === '/admin/overview',
+      }),
   });
   return (
     <>
       <h1>پیام‌ها و درخواست‌های قیمت</h1>
+      <div className="tabs inbox-tabs">
+        {[
+          ['', 'همه'],
+          ['unread', 'خوانده‌نشده'],
+          ['QUOTE', 'پیش‌فاکتور'],
+          ['CONTACT', 'تماس'],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            aria-pressed={filter === value}
+            onClick={() =>
+              setParams(
+                value === 'unread'
+                  ? { unread: '1' }
+                  : value
+                    ? { kind: value }
+                    : {},
+              )
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {change.isError && <p role="alert">به‌روزرسانی پیام انجام نشد.</p>}
       <QueryState query={query}>
         {(items) =>
@@ -327,12 +388,15 @@ function Inquiries() {
                   phone,
                   channel,
                 }) => (
-                  <article className="surface" key={id}>
+                  <article
+                    className={read ? 'surface' : 'surface unread'}
+                    key={id}
+                  >
                     <h2>
                       {kind === 'QUOTE' ? 'درخواست قیمت' : 'پیام تماس'} · {name}
                     </h2>
                     <p dir="auto">
-                      {email}
+                      {email && <a href={'mailto:' + email}>{email}</a>}
                       {product && ' · ' + product}
                     </p>
                     <p className="prose-copy">{message}</p>
@@ -380,72 +444,188 @@ function Inquiries() {
           )
         }
       </QueryState>
+      <div className="actions">
+        {page > 1 && (
+          <button
+            onClick={() => {
+              params.set('page', page - 1);
+              setParams(params);
+            }}
+          >
+            صفحه قبل
+          </button>
+        )}
+        {query.data?.length === 50 && (
+          <button
+            onClick={() => {
+              params.set('page', page + 1);
+              setParams(params);
+            }}
+          >
+            صفحه بعد
+          </button>
+        )}
+      </div>
     </>
   );
 }
 function Dashboard() {
-  const pages = useData('/admin/content?type=PAGE');
+  const overview = useData('/admin/overview');
   const latest = useData('/admin/content');
-  const messages = useData('/admin/inquiries');
-  const home = pages.data?.find(
-    (p) => p.locale === 'fa-IR' && p.slug === 'home',
-  );
+  const messages = useData('/admin/inquiries?unread=1');
+  const [drafts, setDrafts] = useState(false);
+  const [lang, setLang] = useState('fa-IR');
+  const home = useData('/admin/content?type=PAGE&slug=home&locale=' + lang);
+  const page = home.data?.[0];
+  const stats = overview.data;
   return (
-    <>
-      <h1>داشبورد مدیریت محتوا</h1>
-      <section className="welcome">
-        <div>
-          <p>سپاوه صنعت نقش جهان</p>
-          <h2>مدیریت صفحه اصلی</h2>
-          <Link
-            className="button primary"
-            to={contentPath('PAGE') + (home ? '?edit=' + home.id : '')}
-          >
-            ویرایش صفحه اصلی <ArrowUpLeft size={18} />
-          </Link>
-        </div>
-      </section>
-      <div className="cards shortcuts">
+    <div className="desk">
+      <div className="desk-title">
+        <h1>داشبورد مدیریت محتوا</h1>
+        <Link
+          className="button primary"
+          to={contentPath('PRODUCT') + '?edit=new'}
+        >
+          <Plus size={18} />
+          محصول جدید
+        </Link>
+      </div>
+      <div className="desk-metrics">
         {[
-          [Boxes, 'مدیریت محصولات', contentPath('PRODUCT')],
-          [Image, 'کتابخانه رسانه', '/admin/media'],
-          [Inbox, 'پیام‌ها و درخواست‌ها', '/admin/inquiries'],
-        ].map(([Icon, label, path]) => (
-          <Link className="surface" key={path} to={path}>
+          [
+            Inbox,
+            'پیام خوانده‌نشده',
+            '/admin/inquiries?unread=1',
+            stats?.unread,
+          ],
+          [
+            Boxes,
+            'محصول فارسی منتشرشده',
+            contentPath('PRODUCT'),
+            stats?.products,
+          ],
+          [
+            Factory,
+            'پروژه فارسی منتشرشده',
+            contentPath('PROJECT'),
+            stats?.projects,
+          ],
+          [Image, 'فایل رسانه‌ای', '/admin/media', stats?.media],
+        ].map(([Icon, label, to, n]) => (
+          <Link className="surface" key={to} to={to}>
             <Icon />
-            {label}
-            {Icon === Inbox && messages.data && (
-              <small>
-                {messages.data.filter((m) => !m.read).length} خوانده‌نشده
-              </small>
-            )}
+            <strong>{n?.toLocaleString('fa-IR') ?? '—'}</strong>
+            <span>{label}</span>
           </Link>
         ))}
       </div>
-      <h2>آخرین ویرایش‌ها</h2>
-      <QueryState query={latest}>
-        {(entries) => (
-          <ul className="admin-list">
-            {entries.slice(0, 6).map((e) => (
-              <li key={e.id}>
-                <Link
-                  className="surface recent"
-                  to={contentPath(e.type) + '?edit=' + e.id}
+      <div className="desk-columns">
+        <section className="surface changes">
+          <div className="tabs">
+            <button aria-pressed={!drafts} onClick={() => setDrafts(false)}>
+              <Clock3 size={18} />
+              آخرین ویرایش‌ها
+            </button>
+            <button aria-pressed={drafts} onClick={() => setDrafts(true)}>
+              پیش‌نویس‌های جدید
+            </button>
+          </div>
+          <QueryState query={drafts ? overview : latest}>
+            {(data) =>
+              (drafts ? data.drafts : data).length ? (
+                <ul>
+                  {(drafts ? data.drafts : data).slice(0, 6).map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        className="recent"
+                        to={contentPath(e.type) + '?edit=' + e.id}
+                      >
+                        {e.draft.image ? (
+                          <img
+                            src={
+                              (e.type === 'PAGE' && e.slug === 'home'
+                                ? homePhotos(e.draft)
+                                : e.draft
+                              ).image
+                            }
+                            alt=""
+                          />
+                        ) : (
+                          <FilePenLine size={20} />
+                        )}
+                        <div>
+                          <strong dir="auto">{e.draft.title}</strong>
+                          <small>
+                            {sections[e.type]} ·{' '}
+                            {e.locale === 'fa-IR' ? 'فارسی' : 'انگلیسی'}
+                          </small>
+                        </div>
+                        <time dateTime={e.updatedAt}>
+                          {new Date(e.updatedAt).toLocaleDateString('fa-IR', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}
+                        </time>
+                        <ArrowUpLeft size={17} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>پیش‌نویس جدیدی ندارید.</p>
+              )
+            }
+          </QueryState>
+        </section>
+        <div className="desk-side">
+          <section className="welcome">
+            <h2>مدیریت صفحه اصلی</h2>
+            <div className="actions">
+              {['fa-IR', 'en-US'].map((l) => (
+                <button
+                  aria-pressed={lang === l}
+                  key={l}
+                  onClick={() => setLang(l)}
                 >
-                  <FilePenLine size={18} />
-                  <strong dir="auto">{e.draft.title}</strong>
-                  <span>
-                    {sections[e.type]} ·{' '}
-                    {e.locale === 'fa-IR' ? 'فارسی' : 'انگلیسی'}
-                  </span>
-                  <ArrowUpLeft size={18} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </QueryState>
-    </>
+                  {l === 'fa-IR' ? 'فارسی' : 'English'}
+                </button>
+              ))}
+            </div>
+            <Link
+              className="button primary"
+              to={contentPath('PAGE') + (page ? '?edit=' + page.id : '')}
+            >
+              ویرایش صفحه اصلی <ArrowUpLeft size={16} />
+            </Link>
+          </section>
+          <section className="surface new-mail">
+            <h2>
+              <MessagesSquare size={19} />
+              پیام‌های تازه
+            </h2>
+            <QueryState query={messages}>
+              {(items) =>
+                items.length ? (
+                  items.slice(0, 3).map((item) => (
+                    <Link key={item.id} to="/admin/inquiries?unread=1">
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.kind === 'QUOTE' ? 'درخواست قیمت' : 'تماس'}
+                      </small>
+                    </Link>
+                  ))
+                ) : (
+                  <p>پیام خوانده‌نشده ندارید.</p>
+                )
+              }
+            </QueryState>
+            <Link to="/admin/inquiries">
+              همه پیام‌ها <ArrowUpLeft size={16} />
+            </Link>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }
 export function AdminPanel() {

@@ -186,7 +186,8 @@ export function PhotoEditor({ draft, change, media = [], gallery, home }) {
     ...media
       .filter((m) => m.isPublic && m.mime.startsWith('image/'))
       .map((m) => ['/api/public/media/' + m.id, m.name]),
-    ...[heroPhoto, ...workshop].map((src, i) => [
+    [heroPhoto, 'خط فرآوری سنگ'],
+    ...['/showcase/fabrication.webp', ...workshop].map((src, i) => [
       src,
       i ? 'کارگاه ' + i : 'جوشکاری',
     ]),

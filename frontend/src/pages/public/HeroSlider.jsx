@@ -1,30 +1,43 @@
-import { useEffect, useState } from 'react';
+import { CatalogDownload } from '../../components/common/CatalogShowcase';
+import { useEffect, useState, useRef } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react';
 import { Link } from 'react-router';
 import { MediaImage } from '../../features/Blocks';
 
 export function HeroSlider({ slides, fa }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const start = useRef(null);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
-    if (!playing || paused || slides.length < 2) return undefined;
+    if (!playing || slides.length < 2) return undefined;
     const timer = window.setInterval(
       () => setActive((current) => (current + 1) % slides.length),
       6000,
     );
     return () => window.clearInterval(timer);
-  }, [playing, paused, slides.length]);
+  }, [playing, slides.length]);
   useEffect(() => setActive(0), [slides.length]);
   const move = (step) =>
     setActive((current) => (current + step + slides.length) % slides.length);
   return (
     <section
       className="hero-slider"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onTouchStart={(e) => {
+        start.current = e.touches[0];
+      }}
+      onTouchEnd={(e) => {
+        if (!start.current) return;
+        const x = e.changedTouches[0].clientX - start.current.clientX;
+        const y = e.changedTouches[0].clientY - start.current.clientY;
+        if (Math.abs(x) > 55 && Math.abs(x) > Math.abs(y) * 1.5) {
+          setPlaying(false);
+          move(x < 0 ? 1 : -1);
+        }
+        start.current = null;
+      }}
+      onFocus={(e) => {
+        if (!e.target.closest('.play')) setPlaying(false);
+      }}
       aria-roledescription="carousel"
       aria-label={fa ? 'اسلایدر معرفی' : 'Featured slider'}
     >
@@ -56,9 +69,13 @@ export function HeroSlider({ slides, fa }) {
               <Link to={slide.primary.href} className="button primary">
                 {slide.primary.label} {slide.arrow}
               </Link>
-              <Link to={slide.secondary.href} className="button outline">
-                {slide.secondary.label}
-              </Link>
+              {index === 0 ? (
+                <CatalogDownload fa={fa} />
+              ) : (
+                <Link to={slide.secondary.href} className="button outline">
+                  {slide.secondary.label}
+                </Link>
+              )}
             </div>
           </div>
         </article>

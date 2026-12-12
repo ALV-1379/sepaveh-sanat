@@ -184,6 +184,23 @@ test(
       });
       assert.equal(create.status, 200);
       contentId = (await create.json()).id;
+      const overview = await (
+        await call('/admin/overview', { cookie: session })
+      ).json();
+      assert.ok(overview.unread >= 1);
+      assert.ok(overview.drafts.some((item) => item.id === contentId));
+      const filtered = await (
+        await call('/admin/content?locale=en-US&q=' + id, { cookie: session })
+      ).json();
+      assert.deepEqual(
+        filtered.map((item) => item.id),
+        [contentId],
+      );
+      const unread = await (
+        await call('/admin/inquiries?unread=1&kind=QUOTE', { cookie: session })
+      ).json();
+      assert.ok(unread.some((item) => item.id === savedQuote.id));
+      assert.ok(unread.every((item) => !item.read && item.kind === 'QUOTE'));
       const page = '/public/content/en-US/PAGE/' + id;
       assert.equal((await (await call(page)).json()).total, 0);
       assert.equal(

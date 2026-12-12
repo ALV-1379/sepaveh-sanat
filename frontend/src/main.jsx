@@ -12,3 +12,5 @@ createRoot(document.getElementById('root')).render(
     <RouterProvider router={router} />
   </QueryClientProvider>,
 );
+import './storefront.css';
+import './workspace.css';

@@ -1,3 +1,4 @@
+import { ProductSearch } from '../components/common/ProductSearch';
 import { useEffect, useState } from 'react';
 import { Menu, X, FileText, ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
@@ -75,6 +76,14 @@ export function PublicSite() {
     window.scrollTo(0, 0);
     setMenu(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!menu) return;
+    function escape(e) {
+      if (e.key === 'Escape') setMenu(false);
+    }
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [menu]);
   function storeConsent(value) {
     localStorage.setItem('analytics-consent', value);
     if (value !== 'yes') localStorage.removeItem('visitor-id');
@@ -83,23 +92,34 @@ export function PublicSite() {
   let body;
   if (listing && !slug)
     body = (
-      <CollectionPage {...{ locale, fa, collection: route, query, setQuery }} />
+      <CollectionPage
+        key={pathname}
+        {...{ locale, fa, collection: route, query, setQuery }}
+      />
     );
   else if ((simple || listing) && (content.isPending || content.isError))
     body = <PageStatus fa={fa} error={content.isError} home={!route} />;
   else if (data && !route) body = <HomePage {...{ data, locale, fa }} />;
   else if (data)
-    body = <ContentPage {...{ data, locale, fa, route, slug, query }} />;
+    body = (
+      <ContentPage
+        key={pathname}
+        {...{ data, locale, fa, route, slug, query }}
+      />
+    );
   else body = <NotFound {...{ fa, home }} />;
   const notice = banner.data?.entries[0]?.published;
   const quoteLabel = fa ? 'درخواست پیش‌فاکتور' : 'Get a quote';
   return (
     <div
-      className="public-site"
+      className={'public-site storefront ' + (!route ? 'landing' : '')}
       style={
         appearance?.accent ? { '--site-accent': appearance.accent } : undefined
       }
     >
+      <a className="skip" href="#main">
+        {fa ? 'پرش به محتوا' : 'Skip to content'}
+      </a>
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand brand-logo" to={home}>
@@ -107,7 +127,6 @@ export function PublicSite() {
               src={appearance?.image || '/brand/sepaveh-logo.webp'}
               alt={brand}
             />
-            <span className="sr-only">{brand}</span>
           </Link>
           <button
             className="menu-toggle"
@@ -141,6 +160,7 @@ export function PublicSite() {
               </NavLink>
             )}
           </nav>
+          <ProductSearch locale={locale} fa={fa} />
           <LanguageSwitcher locale={locale} path={path} query={query} />
           <Link
             className="button primary header-cta"
@@ -151,7 +171,39 @@ export function PublicSite() {
           </Link>
         </div>
       </header>
-      <main>{body}</main>
+      {menu && (
+        <button
+          className="menu-shade"
+          aria-label={fa ? 'بستن منو' : 'Close menu'}
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <main id="main">
+        {route && (
+          <nav
+            aria-label={fa ? 'مسیر صفحه' : 'Breadcrumb'}
+            className="container crumbs"
+          >
+            <Link to={home}>{fa ? 'خانه' : 'Home'}</Link>
+            <span>/</span>
+            {listing && slug && (
+              <>
+                <Link to={publicPath(locale, route)}>
+                  {listing[fa ? 2 : 1]}
+                </Link>
+                <span>/</span>
+              </>
+            )}
+            <span aria-current="page">
+              {data?.title ||
+                listing?.[fa ? 2 : 1] ||
+                pages[route]?.[fa ? 1 : 0] ||
+                route}
+            </span>
+          </nav>
+        )}
+        {body}
+      </main>
       {notice && (
         <Link className="site-notice" to={publicPath(locale, 'contact')}>
           <div className="container">
@@ -168,6 +220,15 @@ export function PublicSite() {
               src={appearance?.image || '/brand/sepaveh-logo.webp'}
               alt={brand}
             />
+          </Link>
+          <Link to={publicPath(locale, 'products')}>
+            {fa ? 'محصولات' : 'Products'}
+          </Link>
+          <Link to={publicPath(locale, 'projects')}>
+            {fa ? 'پروژه‌ها' : 'Projects'}
+          </Link>
+          <Link to={publicPath(locale, 'contact')}>
+            {fa ? 'تماس با ما' : 'Contact'}
           </Link>
           <Link to={publicPath(locale, 'news')}>
             {fa ? 'اخبار و مقالات' : 'News'}

@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { publicPath } from '../../features/catalog';
 
@@ -48,21 +49,25 @@ export function StoneDryingBenefits({ fa, locale, product }) {
   const { title, intro, benefits, action } = copy[fa ? 'fa-IR' : 'en-US'];
   const quotePath = product ? 'quote?product=' + product : 'quote';
   return (
-    <section className="block">
-      <h2>{title}</h2>
-      <p className="prose-copy">{intro}</p>
-      <div className="cards">
-        {benefits.map(([heading, description]) => (
-          <article className="surface" key={heading}>
-            <h3>{heading}</h3>
-            <p>{description}</p>
-          </article>
-        ))}
-      </div>
-      <div className="actions">
+    <section className="block guide">
+      <div>
+        <h2>{title}</h2>
+        <p className="prose-copy">{intro}</p>
         <Link className="button primary" to={publicPath(locale, quotePath)}>
           {action}
         </Link>
+      </div>
+      <div className="topics">
+        {benefits.map(([heading, description], i) => (
+          <details key={heading} open={i === 0}>
+            <summary>
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              <h3>{heading}</h3>
+              <Plus size={19} />
+            </summary>
+            <p>{description}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

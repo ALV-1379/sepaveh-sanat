@@ -38,30 +38,66 @@ export function CatalogShowcase({ fa }) {
   );
 }
 
-export function EquipmentGallery({ fa, photos, frames = [] }) {
+export function EquipmentGallery({
+  fa,
+  photos,
+  frames = [],
+  featured = false,
+}) {
   const ref = useRef(null);
   const [active, setActive] = useState(0);
   if (!photos?.length) return null;
   const move = (d) => setActive((i) => (i + photos.length + d) % photos.length);
   return (
-    <section className="equipment-gallery">
-      <h2>{fa ? 'گالری تصاویر' : 'Photo gallery'}</h2>
-      <div className="equipment-photos">
-        {photos.map((src, i) => (
+    <section className={featured ? 'product-photos' : 'equipment-gallery'}>
+      {featured ? (
+        <>
           <button
+            className="product-main"
             type="button"
-            key={i}
-            aria-label={(fa ? 'نمایش عکس ' : 'View photo ') + (i + 1)}
-            onClick={() => {
-              setActive(i);
-              ref.current.showModal();
-            }}
+            aria-label={fa ? 'بزرگ‌نمایی عکس' : 'Expand image'}
+            onClick={() => ref.current.showModal()}
           >
-            <MediaImage src={src} frame={frames[i]} />
+            <MediaImage src={photos[active]} frame={frames[active]} eager />
             <Maximize2 />
           </button>
-        ))}
-      </div>
+          {photos.length > 1 && (
+            <div className="thumbs">
+              {photos.map((src, i) => (
+                <button
+                  type="button"
+                  key={i}
+                  onClick={() => setActive(i)}
+                  aria-pressed={i === active}
+                  aria-label={(fa ? 'عکس ' : 'Photo ') + (i + 1)}
+                >
+                  <MediaImage src={src} frame={frames[i]} />
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <h2>{fa ? 'گالری تصاویر' : 'Photo gallery'}</h2>
+          <div className="equipment-photos">
+            {photos.map((src, i) => (
+              <button
+                type="button"
+                key={i}
+                aria-label={(fa ? 'نمایش عکس ' : 'View photo ') + (i + 1)}
+                onClick={() => {
+                  setActive(i);
+                  ref.current.showModal();
+                }}
+              >
+                <MediaImage src={src} frame={frames[i]} />
+                <Maximize2 />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <dialog
         className="lightbox"
         ref={ref}

@@ -1,3 +1,4 @@
+import { Solutions } from './Solutions';
 import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { useApi } from '../../app/api';
@@ -27,10 +28,6 @@ export function HomePage({ data, locale, fa }) {
         href: publicPath(locale, 'products'),
         label: fa ? 'مشاهده محصولات' : 'Explore products',
       },
-      secondary: {
-        href: publicPath(locale, 'quote'),
-        label: fa ? 'درخواست پیش‌فاکتور' : 'Request a quotation',
-      },
       arrow: <Arrow size={18} />,
     },
     ...(products.data?.entries || [])
@@ -56,7 +53,10 @@ export function HomePage({ data, locale, fa }) {
   return (
     <>
       <HeroSlider key={locale} slides={slides} fa={fa} />
-      <div className="container section home-products" id="products">
+      <div id="products">
+        <Solutions entries={products.data?.entries} locale={locale} fa={fa} />
+      </div>
+      <div className="container section home-products">
         <Blocks
           blocks={data.blocks?.filter((b) => b.type !== 'cta')}
           locale={locale}

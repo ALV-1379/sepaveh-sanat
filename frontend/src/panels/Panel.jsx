@@ -83,36 +83,43 @@ export function Panel({ elevated, links, children }) {
   const user = session.data;
   if (!user)
     return (
-      <div className="login">
-        <img src="/brand/sepaveh-logo.webp" alt="سپاوه صنعت" />
-        <h1>{title}</h1>
-        <form
-          className="form surface"
-          onSubmit={(event) => {
-            event.preventDefault();
-            signIn.mutate(
-              Object.fromEntries(new FormData(event.currentTarget)),
-            );
-          }}
-        >
-          <label>
-            ایمیل
-            <input name="email" type="email" autoComplete="username" required />
-          </label>
-          <label>
-            رمز عبور
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          {failure && <p role="alert">{failure}</p>}
-          <button className="button primary" disabled={signIn.isPending}>
-            {signIn.isPending ? 'در حال ورود…' : 'ورود'}
-          </button>
-        </form>
+      <div className="sign-in">
+        <div className="login">
+          <img src="/brand/sepaveh-logo.webp" alt="سپاوه صنعت" />
+          <h1>{title}</h1>
+          <form
+            className="form surface"
+            onSubmit={(event) => {
+              event.preventDefault();
+              signIn.mutate(
+                Object.fromEntries(new FormData(event.currentTarget)),
+              );
+            }}
+          >
+            <label>
+              ایمیل
+              <input
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+              />
+            </label>
+            <label>
+              رمز عبور
+              <input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            {failure && <p role="alert">{failure}</p>}
+            <button className="button primary" disabled={signIn.isPending}>
+              {signIn.isPending ? 'در حال ورود…' : 'ورود'}
+            </button>
+          </form>
+        </div>
       </div>
     );
   if (elevated && user.role !== 'SUPER_ADMIN')
@@ -137,20 +144,31 @@ export function Panel({ elevated, links, children }) {
         >
           <Menu />
         </button>
-        <strong>{title}</strong>
+        <strong>
+          <img src="/brand/sepaveh-logo.webp" alt="" />
+          {title}
+        </strong>
         <nav aria-label={title}>
           {links.map(([path, label], index) => {
             const Icon = icons[index] || Files;
+            const caption =
+              !elevated &&
+              { 1: 'محتوای سایت', 9: 'تنظیمات نمایش', 12: 'رسانه و ارتباطات' }[
+                index
+              ];
             return (
-              <NavLink
-                onClick={() => setOpen(false)}
-                key={path}
-                to={path}
-                end={index === 0}
-              >
-                <Icon size={18} />
-                {label}
-              </NavLink>
+              <div key={path}>
+                {caption && <div className="nav-caption">{caption}</div>}
+                <NavLink
+                  onClick={() => setOpen(false)}
+                  key={path}
+                  to={path}
+                  end={index === 0}
+                >
+                  <Icon size={18} />
+                  {label}
+                </NavLink>
+              </div>
             );
           })}
         </nav>

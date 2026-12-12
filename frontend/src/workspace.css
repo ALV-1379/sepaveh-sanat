@@ -1,0 +1,495 @@
+.sign-in {
+  min-height: 100dvh;
+  background:
+    linear-gradient(90deg, #0b172432, #05111ce6),
+    url('/showcase/stone-line.webp') 30% center/cover;
+  display: grid;
+  align-items: center;
+  padding: 6vw 10vw;
+}
+.sign-in .login {
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 30px 100px #06142644;
+  padding: 40px;
+  width: min(100%, 420px);
+  margin: 0;
+}
+.sign-in .login img {
+  width: 125px;
+  margin-bottom: 16px;
+}
+.sign-in .login h1 {
+  font-size: 23px;
+  margin-bottom: 24px;
+}
+.sign-in .login .surface {
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.admin-shell {
+  --line: #e2e7ee;
+  --ink: #112239;
+  --gold: #ffbf27;
+  color: var(--ink);
+  background: #f4f6fa;
+}
+.admin-shell > aside {
+  background: #0d1c2e;
+  padding: 20px 14px;
+  gap: 12px;
+}
+.admin-shell > aside strong:before {
+  display: none;
+}
+.admin-shell > aside strong img {
+  width: 61px;
+}
+.admin-shell > aside strong {
+  padding: 0 4px 16px;
+  font-size: 16px;
+}
+.admin-shell > aside nav {
+  gap: 1px;
+}
+.admin-shell > aside nav a {
+  padding: 8px 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  border-radius: 7px;
+}
+.admin-shell > aside nav a.active {
+  background: #26374b;
+  color: #ffcb54;
+  box-shadow: inset -3px 0 #ffbe24;
+}
+.nav-caption {
+  color: #97a9be;
+  font-size: 11px;
+  margin: 15px 14px 5px;
+}
+.panel-top span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.panel-top span:before {
+  content: '';
+  width: 19px;
+  height: 12px;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(
+    90deg,
+    #eaa705 0 4px,
+    transparent 4px 7px
+  );
+}
+.panel-top a {
+  padding: 5px 12px;
+  border: 1px solid #dfe5ec;
+  background: white;
+  border-radius: 8px;
+}
+.panel-top a:hover,
+.entry-name:hover strong {
+  color: #8e5a02;
+}
+.desk-title,
+.desk-metrics a,
+.desk .tabs button,
+.new-mail h2,
+.new-mail a,
+.editor .save-bar span,
+.preview-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.desk-title,
+.preview-top {
+  justify-content: space-between;
+}
+.desk-title h1 {
+  font-size: 26px;
+  margin: 0;
+}
+.desk-metrics,
+.desk-columns {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+.desk-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.desk .surface,
+.records li.surface {
+  box-shadow: 0 3px 8px #0e233405;
+  border-color: #e4e9ef;
+}
+.desk-metrics a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 15px;
+  row-gap: 0;
+  padding: 19px;
+}
+.desk-metrics svg {
+  grid-row: span 2;
+  width: 46px;
+  height: 46px;
+  padding: 11px;
+  border-radius: 14px;
+  color: #946004;
+  background: #fff2cf;
+}
+.desk-metrics a:nth-child(2) svg {
+  color: #285ab2;
+  background: #e6eeff;
+}
+.desk-metrics a:nth-child(3) svg {
+  color: #137d69;
+  background: #dbf6ed;
+}
+.desk-metrics a:nth-child(4) svg {
+  color: #7353b5;
+  background: #f0e9ff;
+}
+.desk-metrics strong {
+  font-size: 26px;
+  line-height: 1.3;
+}
+.desk-metrics span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.desk-columns {
+  grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr);
+  align-items: start;
+}
+.desk a.surface:hover {
+  border-color: #d6ad54;
+  box-shadow: 0 5px 14px #0e23340c;
+}
+.desk-side {
+  display: grid;
+  gap: 18px;
+}
+.desk-side .welcome {
+  background:
+    linear-gradient(270deg, #0d2032f7, #0d2032bb 45%, #0d203220),
+    url('/showcase/stone-line.webp') 19% center/cover;
+  padding: 28px;
+  border-radius: 15px;
+}
+.welcome .actions {
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.welcome .actions button {
+  font-size: 13px;
+  font-weight: 600;
+  color: #dfe4ea;
+  border-bottom: 2px solid transparent;
+}
+.welcome .actions button[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.desk .changes {
+  padding: 10px 24px;
+  min-height: 240px;
+}
+.desk .tabs {
+  margin: 0;
+}
+.desk .tabs button {
+  padding: 16px 0;
+}
+.changes .recent {
+  padding: 15px 0;
+  gap: 13px;
+}
+.changes .recent:hover,
+.new-mail a:hover {
+  background: #f5f8fc;
+  box-shadow: none;
+}
+.changes li + li {
+  border-top: 1px solid var(--line);
+}
+.changes .recent > svg:first-child,
+.changes .recent img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.changes .recent > svg:first-child {
+  padding: 13px;
+  background: #eef2f6;
+  color: #4a6078;
+}
+.changes .recent div {
+  min-width: 0;
+}
+.changes strong,
+.new-mail a strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.changes small,
+.changes time,
+.new-mail small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.changes time,
+.new-mail small {
+  margin-inline-start: auto;
+}
+.changes .recent svg:last-child {
+  color: #738294;
+  flex: none;
+}
+.new-mail h2 {
+  margin-bottom: 10px;
+}
+.new-mail a {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.new-mail a:last-child {
+  font-weight: bold;
+  font-size: 13px;
+  border: 0;
+  padding-bottom: 0;
+}
+.new-mail p,
+.changes p {
+  padding: 22px 0;
+}
+.entry-name {
+  text-align: start;
+}
+.records .surface:hover {
+  border-color: #bac8d7;
+}
+.admin-list .unread {
+  border-inline-start: 4px solid #df9d00;
+}
+.inbox-tabs {
+  overflow: auto;
+  white-space: nowrap;
+}
+.admin-shell .editor .section-head h2 {
+  font-size: 18px;
+}
+.editor .tabs button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+}
+.editor .tabs button[aria-pressed='true'] {
+  color: #111f33;
+  background: white;
+  box-shadow: 0 1px 5px #0d253d1a;
+}
+.editor .tabs {
+  width: fit-content;
+  padding: 5px;
+  background: #e8edf4;
+  gap: 4px;
+  border: 0;
+  border-radius: 10px;
+}
+.editor .save-bar span {
+  margin-inline-end: auto;
+  color: #117055;
+  font-size: 13px;
+}
+.editor .save-bar span.unsaved {
+  color: #946004;
+}
+.editor .save-bar span.unsaved:before {
+  content: '';
+  background: #f5b429;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+.save-bar [role='alert'] {
+  width: 100%;
+}
+.preview-modal {
+  margin: auto;
+  width: min(1360px, 96vw);
+  max-height: 92dvh;
+  border: 0;
+  border-radius: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.preview-top {
+  padding: 16px 24px;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-shadow: 0 2px 6px #09172512;
+}
+.preview-modal .preview {
+  padding: 0;
+  margin: 0;
+}
+.preview-modal .preview:not(:has(.hero-slider)) {
+  padding: 30px;
+}
+.preview-modal .preview .hero-slide {
+  min-height: 565px;
+}
+@media (max-width: 1180px) {
+  .desk-metrics a {
+    padding: 15px;
+    column-gap: 10px;
+  }
+  .desk-metrics svg {
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+  }
+  .desk-metrics {
+    gap: 10px;
+  }
+  .desk-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(235px, 0.7fr);
+  }
+  .desk .changes {
+    padding: 10px 15px;
+  }
+  .desk .tabs {
+    gap: 12px;
+  }
+  .desk .tabs button {
+    font-size: 13px;
+  }
+  .changes time {
+    display: none;
+  }
+}
+@media (max-width: 990px) {
+  .desk-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .desk-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-side {
+    grid-template-columns: 1fr 1fr;
+    grid-row: 1;
+  }
+}
+@media (max-width: 900px) {
+  .admin-shell > aside {
+    padding: 12px 18px;
+  }
+  .admin-shell > aside strong {
+    padding: 0;
+  }
+  .admin-shell > aside strong img {
+    width: 52px;
+  }
+}
+@media (max-width: 680px) {
+  .sign-in {
+    padding: 22px;
+    justify-items: center;
+  }
+  .sign-in .login {
+    padding: 28px;
+  }
+  .desk-title h1 {
+    font-size: 18px;
+  }
+  .desk-metrics strong {
+    font-size: 21px;
+  }
+  .desk-metrics span {
+    font-size: 11px;
+  }
+  .desk-metrics a {
+    padding: 12px;
+    gap: 7px;
+    grid-template-columns: 1fr auto;
+  }
+  .desk-metrics svg {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    grid-row: auto;
+  }
+  .desk-metrics span {
+    grid-column: span 2;
+  }
+  .desk-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-columns,
+  .desk-metrics {
+    margin-top: 16px;
+  }
+  .desk-side .welcome,
+  .desk-side .new-mail {
+    padding: 20px;
+  }
+  .changes .recent {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding-block: 12px;
+  }
+  .changes .recent > svg:first-child,
+  .changes .recent img {
+    width: 40px;
+    height: 40px;
+  }
+  .editor .tabs button {
+    padding: 8px 11px;
+  }
+  .editor .save-bar {
+    padding: 8px;
+    gap: 5px;
+  }
+  .editor .save-bar span {
+    width: 100%;
+    font-size: 12px;
+  }
+  .admin-shell .editor .save-bar .button {
+    flex: auto;
+    font-size: 12px;
+    padding: 8px 6px;
+    min-height: 38px;
+  }
+  .editor .save-bar button svg {
+    display: none;
+  }
+  .panel-top {
+    gap: 8px;
+  }
+  .panel-top span {
+    display: none;
+  }
+  .preview-modal .preview .hero-slide {
+    min-height: 530px;
+    padding-top: 190px;
+  }
+  .preview-modal .preview .hero-inner h1 {
+    font-size: 23px;
+  }
+}

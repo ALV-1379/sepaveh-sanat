@@ -25,6 +25,10 @@ try {
       name: 'خشک‌کردن کنترل‌شده، سنگ آماده‌تر برای فروش',
     })
     .waitFor();
+  await page.getByRole('button', { name: 'جستجوی محصولات' }).click();
+  await page.locator('.finder input').fill('تهویه');
+  await page.locator('.finder strong').first().waitFor();
+  await page.keyboard.press('Escape');
   await page.getByText('EN', { exact: true }).click();
   await page.locator('html[lang="en-US"]').waitFor();
   const englishRadio = page.getByRole('radio', { name: 'EN', exact: true });
@@ -62,6 +66,11 @@ try {
   await page.getByRole('link', { name: 'Get help choosing a dryer' }).click();
   assert.equal(
     new URL(page.url()).searchParams.get('product'),
+    'indirect-stone-dryer',
+  );
+  await page.locator('.choose-product img').waitFor();
+  assert.equal(
+    await page.locator('.choose-product select').inputValue(),
     'indirect-stone-dryer',
   );
   await page.getByLabel('Name').fill('Browser test');
