@@ -22,7 +22,7 @@ export function CollectionPage({ locale, fa, collection, query, setQuery }) {
   return (
     <section className="container section">
       <h1>{fa ? persian : en}</h1>
-      {collection === 'products' && <CatalogShowcase fa={fa} />}
+
       {collection === 'products' && (
         <div className="actions filters">
           <input
@@ -77,6 +77,7 @@ export function CollectionPage({ locale, fa, collection, query, setQuery }) {
           </button>
         )}
       </div>
+      {collection === 'products' && <CatalogShowcase fa={fa} />}
     </section>
   );
 }

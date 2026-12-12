@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, X, FileText, ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
 import { useApi } from '../app/api';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
@@ -71,6 +71,10 @@ export function PublicSite() {
   useEffect(() => {
     if (consent === 'yes') trackVisit(pathname);
   }, [pathname, consent]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setMenu(false);
+  }, [pathname]);
   function storeConsent(value) {
     localStorage.setItem('analytics-consent', value);
     if (value !== 'yes') localStorage.removeItem('visitor-id');
@@ -111,7 +115,7 @@ export function PublicSite() {
             aria-label={fa ? 'منو' : 'Menu'}
             onClick={() => setMenu(!menu)}
           >
-            <Menu />
+            {menu ? <X /> : <Menu />}
           </button>
           <nav
             className={menu ? 'open' : ''}
@@ -142,19 +146,21 @@ export function PublicSite() {
             className="button primary header-cta"
             to={publicPath(locale, 'quote')}
           >
+            <FileText size={17} />
             {quoteLabel}
           </Link>
         </div>
       </header>
+      <main>{body}</main>
       {notice && (
-        <div className="site-notice">
+        <Link className="site-notice" to={publicPath(locale, 'contact')}>
           <div className="container">
             <strong>{notice.title}</strong>
-            {notice.summary && <span>{notice.summary}</span>}
+            <span>{notice.summary}</span>
+            {fa ? <ArrowUpLeft /> : <ArrowUpRight />}
           </div>
-        </div>
+        </Link>
       )}
-      <main>{body}</main>
       <footer>
         <div className="container footer-inner">
           <Link className="brand brand-logo footer-logo" to={home}>
@@ -162,6 +168,9 @@ export function PublicSite() {
               src={appearance?.image || '/brand/sepaveh-logo.webp'}
               alt={brand}
             />
+          </Link>
+          <Link to={publicPath(locale, 'news')}>
+            {fa ? 'اخبار و مقالات' : 'News'}
           </Link>
           <Link to={publicPath(locale, 'certificates')}>
             {fa ? 'گواهینامه‌ها' : 'Certificates'}

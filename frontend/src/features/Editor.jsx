@@ -1,3 +1,7 @@
+import { PhotoEditor, Framing } from './PhotoEditor';
+import { reorder, homePhotos } from './photos';
+import { HomePage } from '../pages/public/HomePage';
+import { EquipmentGallery } from '../components/common/CatalogShowcase';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, useData } from '../app/api';
@@ -16,7 +20,6 @@ const textFields = {
   accent: 'رنگ اصلی (#RRGGBB)',
 };
 const lists = {
-  gallery: 'نشانی تصاویر گالری (هر سطر یک نشانی)',
   related: 'شناسه محصولات مرتبط (هر سطر یک شناسه)',
 };
 const typeLabels = {
@@ -33,19 +36,6 @@ const typeLabels = {
   features: 'ویژگی‌ها',
   'rich-text': 'متن کامل',
 };
-export function reorder(list, from, to) {
-  if (
-    from < 0 ||
-    to < 0 ||
-    from >= list.length ||
-    to >= list.length ||
-    from === to
-  )
-    return list;
-  const copy = [...list];
-  copy.splice(to, 0, copy.splice(from, 1)[0]);
-  return copy;
-}
 function AssetPicker({ label, value, onChange, media = [], accept }) {
   return (
     <label>
@@ -174,6 +164,13 @@ function Builder({ blocks, update, media }) {
             accept={block.type === 'video' ? 'video/' : 'image/'}
             onChange={(value) => change(block.id, 'media', value)}
           />
+          {block.media && block.type !== 'video' && (
+            <Framing
+              src={block.media}
+              frame={block.frame}
+              change={(value) => change(block.id, 'frame', value)}
+            />
+          )}
           {['statistics', 'features'].includes(block.type) && (
             <>
               {(block.items || []).map((item, itemIndex) => (
@@ -258,7 +255,15 @@ function Builder({ blocks, update, media }) {
 }
 
 export function Editor({ entry, type, close }) {
-  const [draft, setDraft] = useState(entry?.draft || { title: '' });
+  const home = type === 'PAGE' && entry?.slug === 'home';
+  const [draft, setDraft] = useState(() =>
+    home ? homePhotos(entry.draft) : entry?.draft || { title: '' },
+  );
+  const [tab, setTab] = useState('text');
+  const [links, setLinks] = useState(entry?.draft.links || []);
+  const [specs, setSpecs] = useState(() =>
+    Object.entries(entry?.draft.specifications || {}),
+  );
   const [slug, setSlug] = useState(entry?.slug || '');
   const [locale, setLocale] = useState(entry?.locale || 'fa-IR');
   const [preview, setPreview] = useState(false);
@@ -276,7 +281,7 @@ export function Editor({ entry, type, close }) {
     },
     onSuccess: () => {
       cache.invalidateQueries({ queryKey: ['/admin/content?type=' + type] });
-      close();
+      close(true);
     },
     onError: (error) =>
       setProblem(
@@ -309,32 +314,20 @@ export function Editor({ entry, type, close }) {
         ]),
     );
     try {
-      if (values.has('links'))
-        extras.links = values
-          .get('links')
-          .split(/\r?\n/)
-          .filter(Boolean)
-          .map((line) => {
-            const separator = line.indexOf('|');
-            if (separator < 0)
-              throw new Error(
-                'هر پیوند منو را به‌صورت «عنوان | مسیر» وارد کنید.',
-              );
-            return {
-              label: line.slice(0, separator).trim(),
-              target: line.slice(separator + 1).trim(),
-            };
-          });
-      if (values.has('specifications'))
-        extras.specifications = JSON.parse(
-          values.get('specifications') || '{}',
-        );
+      if (type === 'MENU') extras.links = links;
+      if (isProduct) {
+        const rows = specs
+          .filter(([k, v]) => k.trim() || v.trim())
+          .map(([k, v]) => [k.trim(), v.trim()]);
+        if (
+          rows.some(([k]) => !k) ||
+          new Set(rows.map(([k]) => k)).size !== rows.length
+        )
+          throw new Error('نام مشخصات فنی باید یکتا و غیرخالی باشد.');
+        extras.specifications = Object.fromEntries(rows);
+      }
     } catch (error) {
-      setProblem(
-        error instanceof SyntaxError
-          ? 'مشخصات فنی باید یک شیء JSON معتبر باشد.'
-          : error.message,
-      );
+      setProblem(error.message);
       return;
     }
     save.mutate({ type, slug, locale, draft: { ...draft, ...extras } });
@@ -343,12 +336,28 @@ export function Editor({ entry, type, close }) {
     <div className="editor">
       <div className="section-head">
         <h2>{entry ? 'ویرایش پیش‌نویس' : 'مورد جدید'}</h2>
-        <button className="button outline" onClick={close}>
+        <button className="button outline" onClick={() => close(false)}>
           بستن ویرایشگر
         </button>
       </div>
-      <form className="form" onSubmit={submit}>
-        <div className="surface">
+      <div className="tabs">
+        {[
+          ['text', 'اطلاعات'],
+          ...(type === 'MENU' ? [] : [['photos', 'تصاویر']]),
+          ...(type === 'PAGE' ? [['blocks', 'بخش‌های صفحه']] : []),
+        ].map(([key, title]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={tab === key}
+            onClick={() => setTab(key)}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      <form className="form" onInvalid={() => setTab('text')} onSubmit={submit}>
+        <div className="surface" hidden={tab !== 'text'}>
           <label>
             عنوان
             <input
@@ -400,23 +409,74 @@ export function Editor({ entry, type, close }) {
               )}
             </label>
           ))}
-          <AssetPicker
-            label="تصویر اصلی"
-            value={draft.image}
-            media={assets.data}
-            accept="image/"
-            onChange={(value) => update('image', value)}
-          />
           {type === 'MENU' && (
-            <label>
-              پیوندهای منو (در هر سطر: عنوان | مسیر)
-              <textarea
-                name="links"
-                defaultValue={draft.links
-                  ?.map(({ label, target }) => label + ' | ' + target)
-                  .join('\n')}
-              />
-            </label>
+            <fieldset>
+              <legend>پیوندهای منو</legend>
+              {links.map(({ label, target }, index) => (
+                <div key={index} className="actions">
+                  <input
+                    required
+                    placeholder="عنوان"
+                    aria-label="عنوان پیوند"
+                    value={label}
+                    onChange={(e) =>
+                      setLinks(
+                        links.map((link, i) =>
+                          index === i
+                            ? { ...link, label: e.target.value }
+                            : link,
+                        ),
+                      )
+                    }
+                  />
+                  <input
+                    placeholder="مسیر (خالی برای خانه)"
+                    aria-label="مسیر"
+                    dir="ltr"
+                    pattern="([a-z0-9\-]+(/[a-z0-9\-]+)?)?"
+                    value={target}
+                    onChange={(e) =>
+                      setLinks(
+                        links.map((link, i) =>
+                          index === i
+                            ? { ...link, target: e.target.value }
+                            : link,
+                        ),
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    disabled={!index}
+                    onClick={() => setLinks(reorder(links, index, index - 1))}
+                  >
+                    بالا
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === links.length - 1}
+                    onClick={() => setLinks(reorder(links, index, index + 1))}
+                  >
+                    پایین
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLinks(links.filter((_, i) => i !== index))
+                    }
+                  >
+                    حذف
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                disabled={links.length >= 12}
+                onClick={() => setLinks([...links, { label: '', target: '' }])}
+              >
+                + افزودن پیوند
+              </button>
+            </fieldset>
           )}
           {isProject && (
             <AssetPicker
@@ -436,15 +496,6 @@ export function Editor({ entry, type, close }) {
               onChange={(value) => update('catalog', value)}
             />
           )}
-          {(isProduct || isProject) && (
-            <label>
-              {lists.gallery}
-              <textarea
-                name="gallery"
-                defaultValue={draft.gallery?.join('\n')}
-              />
-            </label>
-          )}
           {isProduct && (
             <>
               <label>
@@ -454,23 +505,64 @@ export function Editor({ entry, type, close }) {
                   defaultValue={draft.related?.join('\n')}
                 />
               </label>
-              <label>
-                مشخصات فنی (شیء JSON)
-                <textarea
-                  dir="ltr"
-                  name="specifications"
-                  rows="4"
-                  defaultValue={JSON.stringify(
-                    draft.specifications || {},
-                    null,
-                    2,
-                  )}
-                />
-              </label>
+              <fieldset>
+                <legend>مشخصات فنی</legend>
+                {specs.map(([name, value], i) => (
+                  <div className="actions" key={i}>
+                    <input
+                      aria-label="نام مشخصه"
+                      placeholder="نام مشخصه"
+                      value={name}
+                      onChange={(e) =>
+                        setSpecs(
+                          specs.map((pair, j) =>
+                            i === j ? [e.target.value, value] : pair,
+                          ),
+                        )
+                      }
+                    />
+                    <input
+                      aria-label="مقدار"
+                      placeholder="مقدار"
+                      value={value}
+                      onChange={(e) =>
+                        setSpecs(
+                          specs.map((pair, j) =>
+                            i === j ? [name, e.target.value] : pair,
+                          ),
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSpecs(specs.filter((_, j) => i !== j))}
+                    >
+                      حذف
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setSpecs([...specs, ['', '']])}
+                >
+                  + افزودن مشخصه
+                </button>
+              </fieldset>
             </>
           )}
         </div>
-        {type === 'PAGE' && (
+        {tab === 'photos' && (
+          <PhotoEditor
+            draft={draft}
+            change={setDraft}
+            media={assets.data}
+            home={home}
+            gallery={
+              type !== 'SETTINGS' && type !== 'BANNER' && type !== 'TESTIMONIAL'
+            }
+          />
+        )}
+        {tab === 'blocks' && (
           <Builder
             blocks={draft.blocks || []}
             update={(value) => update('blocks', value)}
@@ -478,14 +570,20 @@ export function Editor({ entry, type, close }) {
           />
         )}
         {problem && <p role="alert">{problem}</p>}
-        <div className="actions">
+        <div className="actions save-bar">
           <button className="button primary" disabled={save.isPending}>
             {save.isPending ? 'در حال ذخیره…' : 'ذخیره پیش‌نویس'}
           </button>
           <button
             type="button"
             className="button outline"
-            onClick={() => setPreview(!preview)}
+            onClick={() => {
+              setPreview(!preview);
+              if (!preview)
+                requestAnimationFrame(() =>
+                  document.querySelector('.preview')?.scrollIntoView(),
+                );
+            }}
           >
             {preview ? 'بستن پیش‌نمایش' : 'پیش‌نمایش پیش‌نویس'}
           </button>
@@ -493,15 +591,36 @@ export function Editor({ entry, type, close }) {
       </form>
       {preview && (
         <section
-          className="surface"
+          className="surface preview public-site"
           dir={locale === 'fa-IR' ? 'rtl' : 'ltr'}
           lang={locale}
         >
-          <h2>{draft.title}</h2>
-          <MediaImage src={draft.image} />
-          <p className="prose-copy">{draft.summary}</p>
-          <p className="prose-copy">{draft.body}</p>
-          <Blocks blocks={draft.blocks} locale={locale} />
+          {home ? (
+            <HomePage
+              data={{ ...draft, seedVersion: undefined }}
+              locale={locale}
+              fa={locale === 'fa-IR'}
+            />
+          ) : (
+            <>
+              <h2>{draft.title}</h2>
+              <MediaImage
+                className="detail-image"
+                src={draft.image}
+                frame={draft.frame}
+              />
+              {draft.gallery && (
+                <EquipmentGallery
+                  photos={draft.gallery}
+                  frames={draft.galleryFrames}
+                  fa={locale === 'fa-IR'}
+                />
+              )}
+              <p className="prose-copy">{draft.summary}</p>
+              <p className="prose-copy">{draft.body}</p>
+              <Blocks blocks={draft.blocks} locale={locale} />
+            </>
+          )}
         </section>
       )}
     </div>

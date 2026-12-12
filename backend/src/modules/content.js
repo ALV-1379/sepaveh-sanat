@@ -27,13 +27,27 @@ export const slug = z
 const asset = z
   .string()
   .regex(/^\/api\/public\/media\/[\da-f-]{36}(?:\/(?:thumbnail|alternate))?$/i);
+const photo = z.union([
+  asset,
+  z
+    .string()
+    .regex(
+      /^\/showcase\/(?:fabrication|IMG_(?:2476|2491|2495|2501|2504|2506))\.webp$/,
+    ),
+]);
+const frame = z.object({
+  x: z.number().min(0).max(100).optional(),
+  y: z.number().min(0).max(100).optional(),
+  fit: z.enum(['cover', 'contain']).optional(),
+});
 const block = z.object({
   id: z.uuid(),
   type: z.enum(blockTypes),
   enabled: z.boolean().default(true),
   title: short.optional(),
   body: text.optional(),
-  media: asset.optional(),
+  media: photo.optional(),
+  frame: frame.optional(),
   items: z
     .array(z.object({ title: short, body: short }))
     .max(20)
@@ -47,8 +61,10 @@ export const contentEntry = z.object({
     title: short.min(1),
     summary: text.optional(),
     body: text.optional(),
-    image: asset.optional(),
-    gallery: z.array(asset).max(24).optional(),
+    image: photo.optional(),
+    frame: frame.optional(),
+    galleryFrames: z.array(frame).max(24).optional(),
+    gallery: z.array(photo).max(24).optional(),
     video: asset.optional(),
     catalog: asset.optional(),
     category: slug.optional(),
@@ -121,7 +137,7 @@ publicContent.get('/content/:locale/:type{/:slug}', async (req, res) => {
     }),
     db.content.count({ where }),
   ]);
-  res.set('Cache-Control', 'public, max-age=30').json({ entries, total });
+  res.set('Cache-Control', 'public, no-cache').json({ entries, total });
 });
 
 const inquiryFields = {

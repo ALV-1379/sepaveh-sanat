@@ -1,3 +1,14 @@
+import { photoStyle } from './photos';
+import {
+  ArrowUpLeft,
+  ArrowUpRight,
+  Factory,
+  Headset,
+  CalendarDays,
+  Settings,
+  Zap,
+  Wrench,
+} from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
 import { useData } from '../app/api';
@@ -27,20 +38,19 @@ const feeds = {
   certificates: 'CERTIFICATE',
 };
 
-export function MediaImage({
-  src,
-  className,
-  eager = false,
-  thumbnail = false,
-}) {
+export function MediaImage({ src, className, eager = false, frame, alt = '' }) {
   if (!src) return null;
-  const original = /^\/api\/public\/media\/[\da-f-]{36}$/i.test(src);
-  const preferred = thumbnail && original ? src + '/thumbnail' : src;
   return (
     <img
       className={className}
-      src={preferred}
-      alt=""
+      src={src}
+      style={{
+        ...photoStyle(frame),
+        ...(frame?.x != null || frame?.y != null
+          ? { '--mobile-position': photoStyle(frame).objectPosition }
+          : {}),
+      }}
+      alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : 'auto'}
     />
@@ -55,9 +65,16 @@ export function Cards({ entries = [], locale, collection }) {
           to={publicPath(locale, collection + '/' + slug)}
           key={slug}
         >
-          <MediaImage src={item.image} thumbnail />
+          {item.image && (
+            <div className="card-photo">
+              <MediaImage src={item.image} frame={item.frame} />
+            </div>
+          )}
           <div>
             <h3>{item.title}</h3>
+            <span className="card-arrow">
+              {locale === 'fa-IR' ? <ArrowUpLeft /> : <ArrowUpRight />}
+            </span>
             {item.summary && <p>{item.summary}</p>}
           </div>
         </Link>
@@ -70,23 +87,45 @@ function Block({ block, locale }) {
   const feed = feeds[block.type];
   const result = useData(feed && contentUrl(locale, feed));
   return (
-    <section className={block.type === 'hero' ? 'hero block' : 'block'}>
+    <section className={'block block-' + block.type}>
       {block.media && block.type !== 'video' && (
-        <MediaImage src={block.media} />
+        <MediaImage src={block.media} frame={block.frame} />
       )}
-      {block.title && <h2>{block.title}</h2>}
+      <div className="section-head">
+        {block.title && <h2>{block.title}</h2>}
+        {['products', 'projects'].includes(block.type) && (
+          <Link to={publicPath(locale, block.type)}>
+            {block.type === 'products'
+              ? fa
+                ? 'همه محصولات'
+                : 'All products'
+              : fa
+                ? 'همه پروژه‌ها'
+                : 'All projects'}
+            {fa ? <ArrowUpLeft size={18} /> : <ArrowUpRight size={18} />}
+          </Link>
+        )}
+      </div>
       {block.body && <p className="prose-copy">{block.body}</p>}
       {block.type === 'video' && block.media && (
         <video controls preload="metadata" src={block.media} />
       )}
       {!!block.items?.length && (
         <div className="cards">
-          {block.items.map((item, index) => (
-            <div className="surface" key={index}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </div>
-          ))}
+          {block.items.map((item, index) => {
+            const Icon = (
+              block.type === 'statistics'
+                ? [CalendarDays, Factory, Headset]
+                : [Zap, Settings, Wrench]
+            )[index % 3];
+            return (
+              <div className="surface" key={index}>
+                <Icon strokeWidth={1.5} />
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            );
+          })}
         </div>
       )}
       {feed === 'TESTIMONIAL'
@@ -98,7 +137,7 @@ function Block({ block, locale }) {
           ))
         : feed && (
             <Cards
-              entries={result.data?.entries}
+              entries={result.data?.entries.slice(0, 3)}
               locale={locale}
               collection={block.type}
             />

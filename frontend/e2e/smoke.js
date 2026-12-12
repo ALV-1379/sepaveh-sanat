@@ -26,6 +26,7 @@ try {
     })
     .waitFor();
   await page.getByText('EN', { exact: true }).click();
+  await page.locator('html[lang="en-US"]').waitFor();
   const englishRadio = page.getByRole('radio', { name: 'EN', exact: true });
   await englishRadio.waitFor({ state: 'attached' });
   assert.equal(await englishRadio.isChecked(), true);
@@ -79,6 +80,7 @@ try {
   await page.getByLabel('رمز عبور').fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'ورود', exact: true }).click();
   await page.getByRole('heading', { name: 'نمای کلی سامانه' }).waitFor();
+  await page.getByRole('button', { name: 'منو', exact: true }).click();
   await page.getByRole('link', { name: 'سلامت سامانه', exact: true }).click();
   await page.getByText('available', { exact: true }).waitFor();
   await page.goto(E2E_BASE_URL + '/admin/inquiries');
@@ -94,6 +96,25 @@ try {
   await page.goto(E2E_BASE_URL + '/admin/content/PAGE');
   await page.getByRole('heading', { name: 'صفحات' }).waitFor();
   await page.getByRole('button', { name: 'افزودن مورد جدید' }).click();
+  await page.getByRole('button', { name: 'تصاویر', exact: true }).click();
+  const add = page.getByRole('button', { name: 'افزودن عکس' });
+  for (const name of ['جوشکاری', 'کارگاه 1']) {
+    await add.click();
+    await page.getByRole('button', { name, exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'عکس کامل', exact: true }).click();
+  await page.getByRole('button', { name: 'انتقال به قبل' }).click();
+  assert.match(
+    await page.locator('.film img').first().getAttribute('src'),
+    /IMG_2476/,
+  );
+  assert.equal(
+    await page
+      .locator('.crop img')
+      .evaluate((img) => getComputedStyle(img).objectFit),
+    'contain',
+  );
+  await page.getByRole('button', { name: 'بخش‌های صفحه' }).click();
   await page.getByRole('button', { name: 'افزودن بخش', exact: true }).click();
   await page.getByRole('button', { name: 'تکثیر', exact: true }).click();
   assert.equal(

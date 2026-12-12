@@ -1,9 +1,51 @@
+import {
+  LayoutDashboard,
+  Files,
+  Boxes,
+  FolderTree,
+  Factory,
+  Newspaper,
+  Award,
+  MessagesSquare,
+  PanelsTopLeft,
+  GalleryHorizontal,
+  Palette,
+  Images,
+  Inbox,
+  ChartColumn,
+  Users,
+  History,
+  Activity,
+  ExternalLink,
+  Menu,
+  LogOut,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, useData } from '../app/api';
 
 export function Panel({ elevated, links, children }) {
+  const [open, setOpen] = useState(false);
+  const icons = elevated
+    ? [LayoutDashboard, Users, History, Activity, ChartColumn]
+    : [
+        LayoutDashboard,
+        Files,
+        Boxes,
+        FolderTree,
+        Factory,
+        FolderTree,
+        Newspaper,
+        Award,
+        MessagesSquare,
+        PanelsTopLeft,
+        GalleryHorizontal,
+        Palette,
+        Images,
+        Inbox,
+        ChartColumn,
+      ];
   const session = useData('/auth/me');
   const cache = useQueryClient();
   const [failure, setFailure] = useState('');
@@ -42,6 +84,7 @@ export function Panel({ elevated, links, children }) {
   if (!user)
     return (
       <div className="login">
+        <img src="/brand/sepaveh-logo.webp" alt="سپاوه صنعت" />
         <h1>{title}</h1>
         <form
           className="form surface"
@@ -85,22 +128,53 @@ export function Panel({ elevated, links, children }) {
     );
   return (
     <div className={'admin-shell ' + (elevated ? 'super-shell' : '')}>
-      <aside>
+      <aside className={open ? 'expanded' : ''}>
+        <button
+          className="toggle-panel"
+          aria-expanded={open}
+          aria-label="منو"
+          onClick={() => setOpen(!open)}
+        >
+          <Menu />
+        </button>
         <strong>{title}</strong>
         <nav aria-label={title}>
-          {links.map(([path, label], index) => (
-            <NavLink key={path} to={path} end={index === 0}>
-              {label}
-            </NavLink>
-          ))}
+          {links.map(([path, label], index) => {
+            const Icon = icons[index] || Files;
+            return (
+              <NavLink
+                onClick={() => setOpen(false)}
+                key={path}
+                to={path}
+                end={index === 0}
+              >
+                <Icon size={18} />
+                {label}
+              </NavLink>
+            );
+          })}
         </nav>
         <small dir="ltr">{user.email}</small>
         <button className="button outline" onClick={signOut}>
+          <LogOut size={17} />
           خروج از حساب
         </button>
         {failure && <p role="alert">{failure}</p>}
       </aside>
-      <main>{children}</main>
+      <main>
+        <div className="panel-top">
+          <span>سپاوه صنعت نقش جهان</span>
+          <a href="/" target="_blank" rel="noreferrer">
+            مشاهده سایت <ExternalLink size={16} />
+          </a>
+          {user.role === 'SUPER_ADMIN' && (
+            <NavLink to={elevated ? '/admin' : '/super-admin'}>
+              {elevated ? 'مدیریت محتوا' : 'مدیریت سامانه'}
+            </NavLink>
+          )}
+        </div>
+        {children}
+      </main>
     </div>
   );
 }

@@ -273,3 +273,30 @@ test(
     }
   },
 );
+
+test('photo framing survives validation and rejects invalid positions and paths', () => {
+  const entry = {
+    ...draft,
+    draft: {
+      title: 'Workshop',
+      image: '/showcase/fabrication.webp',
+      frame: { fit: 'contain' },
+      gallery: ['/showcase/IMG_2476.webp'],
+      galleryFrames: [{ x: 10, y: 95, fit: 'cover' }],
+    },
+  };
+  assert.deepEqual(contentEntry.parse(entry).draft, entry.draft);
+  for (const patch of [
+    { frame: { x: -1 } },
+    { galleryFrames: [{ y: 101 }] },
+    { frame: { fit: 'fill' } },
+    { image: '/showcase/other.webp' },
+    { gallery: ['https://example.com/image.jpg'] },
+  ]) {
+    assert.equal(
+      contentEntry.safeParse({ ...entry, draft: { ...entry.draft, ...patch } })
+        .success,
+      false,
+    );
+  }
+});

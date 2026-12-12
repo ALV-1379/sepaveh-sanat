@@ -5,21 +5,24 @@ import {
   CatalogShowcase,
   EquipmentGallery,
 } from '../../components/common/CatalogShowcase';
-import { Blocks, Cards } from '../../features/Blocks';
+import { homePhotos } from '../../features/photos';
+import { Blocks } from '../../features/Blocks';
 import { contentUrl, publicPath } from '../../features/catalog';
 import { HeroSlider } from './HeroSlider';
 import { StoneDryingBenefits } from './StoneDryingBenefits';
 
 export function HomePage({ data, locale, fa }) {
+  data = homePhotos(data);
   const products = useApi(contentUrl(locale, 'PRODUCT'));
   const Arrow = fa ? ArrowUpLeft : ArrowUpRight;
   const slides = [
     {
       key: 'home',
       image: data.image,
+      frame: data.frame,
       title: data.title,
       summary: data.summary,
-      eyebrow: fa ? 'مهندسی و ساخت صنعتی' : 'Engineering & fabrication',
+      eyebrow: fa ? 'سپاوه صنعت نقش جهان' : 'Sepaveh Sanat Naghsh Jahan',
       primary: {
         href: publicPath(locale, 'products'),
         label: fa ? 'مشاهده محصولات' : 'Explore products',
@@ -35,6 +38,7 @@ export function HomePage({ data, locale, fa }) {
       .map(({ slug, published }) => ({
         key: slug,
         image: published.image || data.image,
+        frame: published.frame,
         title: published.title,
         summary: published.summary,
         eyebrow: fa ? 'راهکار منتخب سپاوه صنعت' : 'Featured Sepaveh solution',
@@ -51,18 +55,11 @@ export function HomePage({ data, locale, fa }) {
   ];
   return (
     <>
-      <HeroSlider slides={slides} fa={fa} />
+      <HeroSlider key={locale} slides={slides} fa={fa} />
       <div className="container section home-products" id="products">
-        <div className="section-head">
-          <h2>{fa ? 'محصولات و توانمندی‌ها' : 'Products & capabilities'}</h2>
-          <Link to={publicPath(locale, 'products')}>
-            {fa ? 'همه محصولات' : 'All products'} <Arrow size={16} />
-          </Link>
-        </div>
-        <Cards
-          entries={products.data?.entries?.slice(0, 3)}
+        <Blocks
+          blocks={data.blocks?.filter((b) => b.type !== 'cta')}
           locale={locale}
-          collection="products"
         />
         {data.body && (
           <section className="block">
@@ -72,8 +69,15 @@ export function HomePage({ data, locale, fa }) {
         )}
         <StoneDryingBenefits fa={fa} locale={locale} />
         <CatalogShowcase fa={fa} />
-        <EquipmentGallery fa={fa} />
-        <Blocks blocks={data.blocks} locale={locale} />
+        <EquipmentGallery
+          fa={fa}
+          photos={data.gallery}
+          frames={data.galleryFrames}
+        />
+        <Blocks
+          blocks={data.blocks?.filter((b) => b.type === 'cta')}
+          locale={locale}
+        />
       </div>
     </>
   );
