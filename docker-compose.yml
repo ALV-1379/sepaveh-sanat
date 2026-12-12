@@ -1,0 +1,106 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sepaveh
+      POSTGRES_USER: sepaveh
+      POSTGRES_PASSWORD: &password 1a44a46eb95d7f326f8a837fc55193726f075a3094398044
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+    environment:
+      NODE_ENV: production
+      POSTGRES_PASSWORD: *password
+      JWT_SECRET: fa8039071b7fc7aebdd1c87ba98b165060ad23850134b7c44c033cac4e1195a6fb21918a4512d006271ede875dc66f95
+      DEMO_ADMIN_EMAIL: alavimohammad93@gmail.com
+      DEMO_ADMIN_PASSWORD: 1d892496edb06ec054d508615b7437c5
+      UPLOAD_DIR: /app/uploads
+      UPLOAD_MAX_BYTES: 20000000
+      TRUST_PROXY: '1'
+    volumes:
+      - uploads:/app/uploads
+    networks: [data, web]
+    depends_on:
+      db: { condition: service_healthy }
+    command:
+      [
+        'sh',
+        '-c',
+        'export DATABASE_URL="postgresql://sepaveh:$$POSTGRES_PASSWORD@db:5432/sepaveh" && npm run migrate -w backend && npm run seed -w backend && exec node backend/src/server.js',
+      ]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+
+    networks: [web]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-Y',
+          'off',
+          '-qO',
+          '/dev/null',
+          'http://127.0.0.1:8080/',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+  nginx:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    ports:
+      - '8080:8080'
+    volumes:
+      - ./infrastructure/nginx/proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [web]
+    depends_on:
+      backend: { condition: service_healthy, restart: true }
+      frontend: { condition: service_healthy, restart: true }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-Y',
+          'off',
+          '-qO',
+          '/dev/null',
+          'http://127.0.0.1:8080/api/health',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  postgres:
+  uploads:
+networks:
+  web:
+  data:
+    internal: true
