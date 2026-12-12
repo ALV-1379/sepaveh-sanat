@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: public.ecr.aws/docker/library/postgres:17-alpine
     environment:
       POSTGRES_DB: sepaveh
       POSTGRES_USER: sepaveh
@@ -73,7 +73,7 @@ services:
       retries: 12
     restart: unless-stopped
   nginx:
-    image: nginxinc/nginx-unprivileged:stable-alpine
+    image: ghcr.io/nginxinc/nginx-unprivileged:stable-alpine
     ports:
       - '8080:8080'
     volumes:
