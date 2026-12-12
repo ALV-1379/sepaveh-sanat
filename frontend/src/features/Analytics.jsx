@@ -54,8 +54,8 @@ export function Analytics() {
               <div className="cards">
                 {[
                   ['بازدید صفحات', data.views],
-                  ['بازدیدکنندگان یکتا', data.unique],
-                  ['بازدیدکنندگان بازگشتی', data.returning],
+                  ['نشست‌های یکتا', data.unique],
+                  ['نشست‌های دارای بازدید مجدد', data.returning],
                 ].map(([label, value]) => (
                   <div className="surface" key={label}>
                     <h2>{label}</h2>
@@ -63,6 +63,10 @@ export function Analytics() {
                   </div>
                 ))}
               </div>
+              <p>
+                هر تب یک نشست است. بازدید مجدد یعنی بازدید دیگری در همان تب با
+                فاصلهٔ بیش از ۳۰ دقیقه.
+              </p>
               {Object.entries({
                 daily: 'بازدید روزانه',
                 pages: 'صفحات پربازدید',

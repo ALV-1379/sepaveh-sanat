@@ -29,7 +29,7 @@ PostgreSQL and uploads persist in named volumes. Avoid docker compose down -v un
 
 ## Implementation status
 
-The initial implementation covers localized public content and forms, CMS draft editing and publishing, typed page sections, product and project detail fields, local media upload, fixed administrative roles, audit records and consent-based analytics. Publication snapshots a CMS draft into a separate public value so editing a draft leaves the current published content intact.
+The initial implementation covers localized public content and forms, CMS draft editing and publishing, typed page sections, product and project detail fields, local media upload, fixed administrative roles, audit records and automatic page view counts. Views use a random per-tab session ID, exclude query strings and fragments, and respect Do Not Track and Global Privacy Control. Signed-in admin visits are excluded. Publication snapshots a CMS draft into a separate public value so editing a draft leaves the current published content intact.
 
 Remaining items include public SSR or prerendering with HTTP 404 responses, Lighthouse target verification, configurable roles and granular permissions, system settings and backup management interfaces, reference-aware media deletion, advanced taxonomy and navigation management, and browser coverage across Windows and production. Production rollout requires actual content, HTTPS and a reviewed security and recovery configuration.
 

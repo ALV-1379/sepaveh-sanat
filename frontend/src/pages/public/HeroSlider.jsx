@@ -1,4 +1,3 @@
-import { CatalogDownload } from '../../components/common/CatalogShowcase';
 import { useEffect, useState, useRef } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react';
 import { Link } from 'react-router';
@@ -69,13 +68,9 @@ export function HeroSlider({ slides, fa }) {
               <Link to={slide.primary.href} className="button primary">
                 {slide.primary.label} {slide.arrow}
               </Link>
-              {index === 0 ? (
-                <CatalogDownload fa={fa} />
-              ) : (
-                <Link to={slide.secondary.href} className="button outline">
-                  {slide.secondary.label}
-                </Link>
-              )}
+              <Link to={slide.secondary.href} className="button outline">
+                {slide.secondary.label}
+              </Link>
             </div>
           </div>
         </article>

@@ -157,16 +157,90 @@ html {
   font-size: clamp(28px, 3vw, 46px);
 }
 /* Hero and equipment index */
+
+.hero-slider {
+  --night: #091929;
+  container-type: inline-size;
+  display: grid;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: var(--night);
+}
 .hero-slide {
-  min-height: clamp(590px, 46vw, 810px);
-  padding: 74px 0 176px;
+  grid-area: 1/1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: clamp(540px, 45cqi, 780px);
+  padding: clamp(50px, 5cqi, 90px) 0 174px;
+  position: relative;
+  isolation: isolate;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.55s;
+}
+.hero-slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+.hero-image {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 55%;
+  height: 100%;
+  z-index: -2;
+}
+.hero-image[src$='stone-line.webp'] {
+  object-position: var(--mobile-position, 15% center) !important;
+}
+.hero-slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, transparent 32%, var(--night) 51%),
+    linear-gradient(0deg, #04111ff2, #04111fa1 17%, transparent 36%);
+}
+[dir='ltr'] .hero-slide::after,
+[dir='ltr'] .hero-image[src$='stone-line.webp'],
+[dir='ltr'] .hero-image[src$='fabrication.webp'] {
+  transform: scaleX(-1);
+}
+.hero-inner {
+  padding-inline-end: min(43cqi, 660px);
 }
 .hero-inner h1 {
-  font-size: clamp(36px, 3.54vw, 64px);
-  line-height: 1.55;
-  max-width: 56%;
+  font-size: min(3.1cqi, 52px);
+  line-height: 1.6;
+  margin: 16px 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.hero-inner:dir(ltr) h1 {
+  font-size: min(2.62cqi, 43px);
+  line-height: 1.35;
+}
+.hero-inner h1 span {
+  display: block;
+}
+.hero-inner h1 span + span {
+  color: var(--gold);
+}
+.hero-inner p {
+  font-size: clamp(15px, 1.26cqi, 20px);
+  line-height: 2;
+  max-width: 29em;
+  color: #e2e9ef;
+  text-wrap: balance;
 }
 .hero-mark {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 15px;
   gap: 12px;
 }
 .hero-mark span {
@@ -179,21 +253,114 @@ html {
   );
   transform: skew(-25deg);
 }
-.hero-inner .actions a[download] {
-  background: #0b1c2a70;
-  color: white;
-  border: 1px solid #ffffff85;
-  backdrop-filter: blur(8px);
+.hero-inner .actions {
+  margin-top: 30px;
 }
-.hero-inner .actions a[download]:hover {
-  border-color: white;
-  background: #ffffff20;
-}
-.hero-inner .actions a {
+.hero-inner .button {
   border-radius: 8px;
+  min-height: 52px;
+  padding-inline: clamp(14px, 1.7cqi, 26px);
+  font-size: clamp(14px, 1.1cqi, 16px);
+}
+.hero-inner .outline {
+  border-color: #ffffff80;
+  color: white;
+  background: transparent;
+}
+.hero-inner .outline:hover,
+.slider-controls button:hover {
+  background: #ffffff24;
 }
 .hero-end {
+  position: absolute;
+  inset-inline: 0;
   bottom: 94px;
+}
+@container (max-width: 960px) {
+  .hero-image[src$='stone-line.webp'] {
+    object-position: var(--mobile-position, 20% center) !important;
+  }
+  .hero-inner .actions {
+    gap: 8px;
+  }
+  .hero-inner .button {
+    padding-inline: 11px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@container (max-width: 760px) {
+  .hero-slide {
+    --photo-height: clamp(192px, 58cqi, 330px);
+    min-height: 0;
+    padding: var(--photo-height) 0 116px;
+    align-items: flex-start;
+  }
+  .hero-image {
+    width: 100%;
+    height: calc(var(--photo-height) + 24px);
+  }
+  .hero-image[src$='stone-line.webp'],
+  .hero-image[src$='fabrication.webp'] {
+    object-position: var(--mobile-position, 4% center) !important;
+  }
+  .hero-slide::after {
+    background: linear-gradient(
+      transparent calc(var(--photo-height) - 62px),
+      var(--night) var(--photo-height)
+    );
+  }
+  .hero-inner {
+    padding-inline-end: 0;
+  }
+  .hero-inner h1 {
+    font-size: min(6.6cqi, 38px);
+    margin: 10px 0;
+  }
+  .hero-inner:dir(ltr) h1 {
+    font-size: min(5.45cqi, 35px);
+  }
+  .hero-inner p {
+    font-size: clamp(14px, 3.8cqi, 17px);
+    max-width: 34em;
+    line-height: 1.9;
+  }
+  .hero-mark {
+    font-size: 13px;
+  }
+  .hero-mark span {
+    height: 10px;
+    width: 22px;
+  }
+  .hero-inner .actions {
+    margin-top: 22px;
+  }
+  .hero-inner .button {
+    min-height: 46px;
+    padding-inline: clamp(7px, 3cqi, 18px);
+    font-size: clamp(11px, 3.3cqi, 14px);
+  }
+  .hero-end {
+    bottom: 74px;
+  }
+}
+@container (min-width: 681px) and (max-width: 760px) {
+  .hero-slide {
+    padding-bottom: 146px;
+  }
+}
+@container (max-width: 350px) {
+  .slider-controls {
+    gap: 6px;
+  }
+  .slider-controls strong {
+    margin-left: 2px;
+  }
+}
+@container (max-width: 680px) {
+  .hero-end {
+    bottom: 54px;
+  }
 }
 .hero-end .slider-controls > button:not(.play) {
   background: #07101c5c;
@@ -574,13 +741,6 @@ html {
     padding: 0;
     border: 0;
   }
-  .hero-inner h1 {
-    font-size: 4vw;
-    max-width: 60%;
-  }
-  .hero-slide {
-    min-height: 550px;
-  }
   .solutions a {
     padding: 21px 14px;
     font-size: 14px;
@@ -628,43 +788,6 @@ html {
     font-size: 12px;
     padding-top: 20px;
     gap: 6px;
-  }
-  .hero-slide {
-    min-height: 578px;
-    padding: 215px 0 115px;
-  }
-  .hero-inner h1 {
-    font-size: clamp(23px, 6.65vw, 38px);
-    max-width: 100%;
-  }
-  .hero-image {
-    height: 63%;
-  }
-  .hero-slide:after {
-    background: linear-gradient(
-      0deg,
-      #071421 3%,
-      #081523fc 41%,
-      #081523a6 59%,
-      #08152300 82%
-    );
-  }
-  .hero-end {
-    bottom: 54px;
-  }
-  .hero-mark span {
-    height: 10px;
-    width: 22px;
-  }
-  .hero-mark {
-    font-size: 12px;
-  }
-  .hero-inner .actions {
-    gap: 7px;
-  }
-  .hero-inner .actions a {
-    padding-inline: 10px;
-    font-size: 12px;
   }
   .solutions {
     margin-top: -35px;
@@ -783,10 +906,6 @@ html {
   }
   .header-inner .brand-logo img {
     width: 56px;
-  }
-  .hero-inner .actions a {
-    font-size: 11px;
-    padding-inline: 7px;
   }
 }
 .guide {
@@ -910,16 +1029,6 @@ html {
     .equipment-photos:has(> button:nth-child(6):last-child)
     button:is(:first-child, :last-child) {
     grid-column: span 2;
-  }
-}
-@media (min-width: 681px) and (max-width: 1050px) {
-  .hero-inner h1 {
-    font-size: 3.65vw;
-    max-width: 62%;
-  }
-  .hero-inner p {
-    font-size: 15px;
-    max-width: 55%;
   }
 }
 @media (max-width: 850px) {

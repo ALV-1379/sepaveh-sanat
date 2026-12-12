@@ -17,7 +17,22 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(E2E_BASE_URL);
+  const views = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/public/visits')
+      views.push(request.postDataJSON());
+  });
+  const firstView = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/public/visits',
+  );
+  await page.goto(E2E_BASE_URL + '/?campaign=sample#intro');
+  assert.equal((await firstView).status(), 204);
+  assert.deepEqual(views[0].events, [{ path: '/' }]);
+  assert.equal(await page.locator('.consent').count(), 0);
+  assert.equal(
+    await page.locator('.hero-slide.active a.outline').getAttribute('href'),
+    '/quote',
+  );
   await page.locator('.hero-slide.active h1').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page
@@ -46,7 +61,12 @@ try {
   const image = page.locator('.hero-slide.active img');
   await image.evaluate((element) => element.decode());
   assert.ok(await image.evaluate((element) => element.naturalWidth > 0));
-  await page.getByRole('button', { name: 'Decline' }).click();
+  assert.equal(await page.getByText('Analytics preferences').count(), 0);
+  assert.deepEqual(
+    views.map((view) => view.events[0].path),
+    ['/', '/en/'],
+  );
+  assert.equal(views[0].visitor, views[1].visitor);
   await page.getByRole('link', { name: 'Explore products' }).click();
   await page.getByRole('link', { name: 'Indirect stone dryer' }).click();
   await page.getByRole('heading', { name: 'Indirect stone dryer' }).waitFor();

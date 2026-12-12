@@ -147,7 +147,7 @@ const examples = {
     contactBody:
       'Address: Mahmoudabad Industrial Estate, Isfahan, Iran\nConsultation and orders: +98 919 241 4110\nEmail: info@sepavehsanat.com',
     privacyBody:
-      'When you request a quotation, we collect your phone number, address, preferred contact method, and request details so our sales team can respond. General contact requests use your email. Optional analytics collect page paths, device category, and an anonymous browser identifier. You can change your choice at any time.',
+      'When you request a quotation, we collect your phone number, address, preferred contact method, and request details so our sales team can respond. General contact requests use your email. We automatically count page views using the page path, device type, browser family, referring domain and a random ID for this tab. We respect Do Not Track and Global Privacy Control.',
   },
   'fa-IR': {
     name: 'سپاوه صنعت نقش جهان',
@@ -208,7 +208,7 @@ const examples = {
     contactBody:
       'آدرس: اصفهان، شهرک صنعتی محمودآباد، شرکت سپاوه صنعت نقش جهان\nتلفن مشاوره و سفارش: ۰۹۱۹ ۲۴۱ ۴۱۱۰\nایمیل: info@sepavehsanat.com',
     privacyBody:
-      'برای پیگیری پیش‌فاکتور، شماره تلفن، آدرس، روش تماس انتخابی و شرح درخواست دریافت می‌شود. برای پیام‌های عمومی از ایمیل استفاده می‌کنیم. تحلیل اختیاری شامل مسیر صفحه، نوع دستگاه و شناسه ناشناس مرورگر است. می‌توانید انتخاب خود را تغییر دهید.',
+      'برای پیگیری پیش‌فاکتور، شماره تلفن، آدرس، روش تماس انتخابی و شرح درخواست دریافت می‌شود. برای پیام‌های عمومی از ایمیل استفاده می‌کنیم. برای شمارش خودکار بازدیدها، مسیر صفحه، نوع دستگاه و مرورگر، دامنهٔ ارجاع‌دهنده و شناسهٔ تصادفی مخصوص همان تب را ثبت می‌کنیم. اگر قابلیت «ردیابی نشود» یا کنترل جهانی حریم خصوصی (GPC) فعال باشد، بازدید ثبت نمی‌شود.',
   },
 };
 async function add(locale, type, slug, draft) {

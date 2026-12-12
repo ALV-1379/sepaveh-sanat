@@ -28,6 +28,10 @@ export function HomePage({ data, locale, fa }) {
         href: publicPath(locale, 'products'),
         label: fa ? 'مشاهده محصولات' : 'Explore products',
       },
+      secondary: {
+        href: publicPath(locale, 'quote'),
+        label: fa ? 'درخواست پیش‌فاکتور' : 'Request a quotation',
+      },
       arrow: <Arrow size={18} />,
     },
     ...(products.data?.entries || [])

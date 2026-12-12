@@ -20,9 +20,6 @@ export function PublicSite() {
   const { pathname } = useLocation();
   const [query, setQuery] = useSearchParams();
   const [menu, setMenu] = useState(false);
-  const [consent, setConsent] = useState(() =>
-    localStorage.getItem('analytics-consent'),
-  );
   const fa = pathname !== '/en' && !pathname.startsWith('/en/');
   const locale = fa ? 'fa-IR' : 'en-US';
   const path = (fa ? pathname : pathname.slice(3)).replace(/^\/|\/$/g, '');
@@ -70,9 +67,7 @@ export function PublicSite() {
     description.content = data?.seoDescription || data?.summary || '';
   }, [locale, fa, brand, data, route]);
   useEffect(() => {
-    if (consent === 'yes') trackVisit(pathname);
-  }, [pathname, consent]);
-  useEffect(() => {
+    trackVisit(pathname);
     window.scrollTo(0, 0);
     setMenu(false);
   }, [pathname]);
@@ -84,11 +79,6 @@ export function PublicSite() {
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, [menu]);
-  function storeConsent(value) {
-    localStorage.setItem('analytics-consent', value);
-    if (value !== 'yes') localStorage.removeItem('visitor-id');
-    setConsent(value);
-  }
   let body;
   if (listing && !slug)
     body = (
@@ -239,37 +229,8 @@ export function PublicSite() {
           <Link to={publicPath(locale, 'privacy')}>
             {fa ? 'حریم خصوصی' : 'Privacy policy'}
           </Link>
-          <button onClick={() => setConsent(null)}>
-            {fa ? 'تنظیمات تحلیل بازدید' : 'Analytics preferences'}
-          </button>
         </div>
       </footer>
-      {consent === null && (
-        <aside
-          className="consent"
-          aria-label={fa ? 'تنظیمات تحلیل بازدید' : 'Analytics preferences'}
-        >
-          <p>
-            {fa
-              ? 'آیا با ثبت آمار ناشناس بازدید موافقید؟'
-              : 'Allow anonymous site analytics?'}
-          </p>
-          <div className="actions">
-            <button
-              className="button outline"
-              onClick={() => storeConsent('no')}
-            >
-              {fa ? 'رد' : 'Decline'}
-            </button>
-            <button
-              className="button primary"
-              onClick={() => storeConsent('yes')}
-            >
-              {fa ? 'موافقت' : 'Allow'}
-            </button>
-          </div>
-        </aside>
-      )}
     </div>
   );
 }

@@ -352,9 +352,6 @@
 .preview-modal .preview:not(:has(.hero-slider)) {
   padding: 30px;
 }
-.preview-modal .preview .hero-slide {
-  min-height: 565px;
-}
 @media (max-width: 1180px) {
   .desk-metrics a {
     padding: 15px;
@@ -484,12 +481,5 @@
   }
   .panel-top span {
     display: none;
-  }
-  .preview-modal .preview .hero-slide {
-    min-height: 530px;
-    padding-top: 190px;
-  }
-  .preview-modal .preview .hero-inner h1 {
-    font-size: 23px;
   }
 }
